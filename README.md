@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="Pawnder logo" width="220">
+<img src="assets/logo_light.png" alt="Pawnder logo" width="220">
 
 # Pawnder
 
