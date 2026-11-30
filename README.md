@@ -7,7 +7,8 @@
 
 # Pawnder
 
-### *Spot a stray. Lend a paw.*
+### *Spot a stray. Lend a paw. Give them love they've never saw.*
+
 
 **A Community-Based Mobile App for Reporting, Rescuing, and Adopting Stray Animals**
 
