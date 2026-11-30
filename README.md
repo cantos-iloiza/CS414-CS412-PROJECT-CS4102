@@ -1,30 +1,31 @@
-# 🐾 Pawnder
+<div align="center">
 
-**Pawnder** is a community-based Android app built with **Flutter and Dart** that helps people take part in animal rescue and welfare. Users can report stray, injured, sick, or trapped animals, see nearby reports on a map, respond to rescue situations, and find pets available for adoption.
+<img src="assets/icon/pawnder_app_logo.png" alt="Pawnder logo" width="220">
 
-The name combines **"paw"** (animals) and **"finder"** (the act of finding): helping people find animals that need help, and helping those animals be found by rescuers and by families who will give them a home.
+# Pawnder
 
-> Final project for **IT 331: Application Development and Emerging Technologies**
-> College of Informatics and Computing Sciences, Batangas State University – The National Engineering University (Alangilan Campus)
+### *Spot a stray. Lend a paw.*
+
+**A Community-Based Mobile App for Reporting, Rescuing, and Adopting Stray Animals**
+
+![platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white&labelColor=555555)
+![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B?logo=flutter&logoColor=white&labelColor=555555)
+![Supabase](https://img.shields.io/badge/Supabase-Auth_%7C_Postgres_%7C_Storage-3ECF8E?logo=supabase&logoColor=white&labelColor=555555)
+![Firebase](https://img.shields.io/badge/Firebase-FCM-FFCA28?logo=firebase&logoColor=black&labelColor=555555)
+![IT 331](https://img.shields.io/badge/IT_331-App_Development-C4531F?labelColor=555555)
+
+[Features](#-features) · [Download](#-getting-started) · [How it works](#-how-it-works) · [Tech stack](#-tech-stack) · [Backend setup](#-backend-setup-supabase-and-firebase) · [Team](#-team)
+
+</div>
 
 ---
 
-## 📑 Table of Contents
+**Pawnder** is an Android app that gives community members, pet owners, Verified Rescuers, and administrators one place to **report stray, injured, sick, or trapped animals**, **see nearby reports on a map**, **respond to rescue situations**, and **find pets available for adoption**. It is built with **Flutter and Dart**, with **Supabase** as the backend.
 
-- [Problem](#-problem)
-- [Objectives](#-objectives)
-- [Target Users](#-target-users)
-- [Getting Started](#-getting-started)
-- [Features](#-features)
-- [How It Works](#-how-it-works)
-- [Tech Stack](#-tech-stack)
-- [Backend Setup (Supabase and Firebase)](#-backend-setup-supabase-and-firebase)
-- [Project Structure](#-project-structure)
-- [Privacy and Security](#-privacy-and-security)
-- [Known Limitations](#-known-limitations)
-- [Future Enhancements](#-future-enhancements)
-- [Team](#-team)
-- [References](#-references)
+The name combines **"paw"** (animals) and **"finder"** (the act of finding): helping people find animals that need help, and helping those animals be found by rescuers and by families who will give them a home.
+
+> 🎓 Final project for **IT 331: Application Development and Emerging Technologies**, Group 2.
+> College of Informatics and Computing Sciences, Batangas State University – The National Engineering University (Alangilan Campus)
 
 ---
 
@@ -216,7 +217,7 @@ This is only needed to run Pawnder on a **new** Supabase project. The team's pro
 2. In **SQL Editor**, run the migrations in `supabase/migrations/` **once each, in order**:
 
    | File | What it adds |
-      |---|---|
+         |---|---|
    | `0001_pawnder_init.sql` | Tables, functions, security rules, and storage buckets |
    | `0002_my_activity.sql` | Edit and remove your own reports |
    | `0003_my_applications.sql` | Edit and withdraw your own applications |
