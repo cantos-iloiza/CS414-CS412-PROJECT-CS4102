@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="assets/logo_light.png" alt="Pawnder logo" width="220">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo_light.png">
+  <img src="assets/logo.png" alt="Pawnder" width="480">
+</picture>
 
 # Pawnder
 
