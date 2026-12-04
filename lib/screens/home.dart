@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
+import '../utils/name_format.dart';
+import '../services/auth_service.dart';
 import '../services/report_service.dart';
 import '../models/stray_report.dart';
 import '../widgets/report_card.dart';
@@ -83,7 +85,8 @@ class _HomePageState extends State<HomePage> {
           Row(
             children: [
               Text(
-                'Welcome back, ',
+                // New account: "Welcome," / returning user: "Welcome back,"
+                AuthService.justJoined ? 'Welcome, ' : 'Welcome back, ',
                 style: TextStyle(
                   color: kNavy,
                   fontSize: 24,
@@ -93,7 +96,7 @@ class _HomePageState extends State<HomePage> {
 
               Expanded(
                 child: Text(
-                  widget.name,
+                  firstName(widget.name),
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: kBlue,

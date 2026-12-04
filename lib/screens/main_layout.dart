@@ -9,7 +9,7 @@ import 'reports_section.dart';
 import 'report_stray.dart';
 import 'adopt.dart';
 import 'profile.dart';
-import 'login.dart';
+import 'auth_choice.dart';
 import '../services/push_service.dart';
 import '../services/auth_service.dart';
 import '../services/adoption_service.dart';
@@ -52,6 +52,7 @@ class _MainLayoutState extends State<MainLayout> {
   @override
   void initState() {
     super.initState();
+    AuthService.nameChanges.addListener(_onNameChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       applySavedMode(); // user side: use the saved dark / light choice
       PushService.openPendingTap();
@@ -60,18 +61,28 @@ class _MainLayoutState extends State<MainLayout> {
     _poll = Timer.periodic(
       const Duration(seconds: 20),
           (_) {
-            ApplicationService.load();
-            NotificationService.load();
-            RescuerService.load(); // Pending / Verified / Not approved
-            ResponseService.loadMe(); // Verified permissions and rescue record
-          },
+        ApplicationService.load();
+        NotificationService.load();
+        RescuerService.load(); // Pending / Verified / Not approved
+        ResponseService.loadMe(); // Verified permissions and rescue record
+      },
     );
   }
 
   @override
   void dispose() {
     _poll?.cancel();
+    AuthService.nameChanges.removeListener(_onNameChanged);
     super.dispose();
+  }
+
+  // Latest name (it can be edited in Profile).
+  String get _name => AuthService.currentName.trim().isNotEmpty
+      ? AuthService.currentName
+      : widget.name;
+
+  void _onNameChanged() {
+    if (mounted) setState(() {});
   }
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -184,7 +195,7 @@ class _MainLayoutState extends State<MainLayout> {
       AuthService.signOut();
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (context) => const LoginPage()),
+        MaterialPageRoute(builder: (context) => const AuthChoicePage()),
             (route) => false,
       );
     }
@@ -201,7 +212,7 @@ class _MainLayoutState extends State<MainLayout> {
     // Home, Reports, Adopt, Profile
     final List<Widget> pages = [
       HomePage(
-        name: widget.name,
+        name: _name,
         onReportTap: _openReportStray,
         onViewAllTap: () => setState(() {
           _selectedIndex = 1;
@@ -214,10 +225,10 @@ class _MainLayoutState extends State<MainLayout> {
         onViewMap: () => setState(() => _showBulletin = false),
       ),
       AdoptPage(
-        posterName: widget.name.trim().isNotEmpty ? widget.name : 'Dane Angela',
+        posterName: _name.trim().isNotEmpty ? _name : 'Pawnder User',
       ),
       ProfilePage(
-        name: widget.name,
+        name: _name,
         onBrowseAdoptions: () => setState(() => _selectedIndex = 2),
       ),
     ];
@@ -306,7 +317,7 @@ class _MainLayoutState extends State<MainLayout> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        widget.name.isNotEmpty ? widget.name : 'Pawnder User',
+                        _name.isNotEmpty ? _name : 'Pawnder User',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 18,

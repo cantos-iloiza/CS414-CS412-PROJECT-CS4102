@@ -16,6 +16,7 @@ import 'my_applications_screen.dart';
 import 'my_posts_screen.dart';
 import 'rescuer_application_screen.dart';
 import '../utils/responsive.dart';
+import '../utils/validators.dart' show validateName;
 
 class ProfilePage extends StatefulWidget {
   final String name;
@@ -332,6 +333,82 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  // Pop-up to change the name shown on the profile, reports and posts.
+  Future<void> _editName() async {
+    final TextEditingController controller =
+    TextEditingController(text: widget.name.trim());
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+    bool saving = false;
+
+    final bool? saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          Future<void> save() async {
+            if (saving || !formKey.currentState!.validate()) return;
+            setDialogState(() => saving = true);
+            try {
+              await AuthService.updateName(controller.text);
+            } on AuthFailure catch (e) {
+              setDialogState(() => saving = false);
+              if (dialogContext.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(e.message)),
+                );
+              }
+              return;
+            }
+            if (dialogContext.mounted) Navigator.pop(dialogContext, true);
+          }
+
+          return AlertDialog(
+            title: Text(
+              'Edit Name',
+              style: TextStyle(color: kNavy, fontWeight: FontWeight.w800),
+            ),
+            content: Form(
+              key: formKey,
+              child: TextFormField(
+                controller: controller,
+                autofocus: true,
+                maxLength: 80,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Full name',
+                ),
+                validator: validateName,
+                onFieldSubmitted: (_) => save(),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: saving
+                    ? null
+                    : () => Navigator.pop(dialogContext, false),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: kBlue,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: saving ? null : save,
+                child: Text(saving ? 'Saving...' : 'Save'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    // (The controller is not disposed here: the dialog may still be
+    // closing and using it.)
+    if (saved == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Name updated.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final reportsCount = ReportService.mine.length;
@@ -349,14 +426,28 @@ class _ProfilePageState extends State<ProfilePage> {
 
           const SizedBox(height: 14),
 
-          Text(
-            displayName,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: kNavy,
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-            ),
+          // Name with an edit button
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const SizedBox(width: 40), // balances the edit button
+              Flexible(
+                child: Text(
+                  displayName,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: kNavy,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Edit name',
+                onPressed: _editName,
+                icon: Icon(Icons.edit_outlined, color: kBlue, size: 22),
+              ),
+            ],
           ),
 
           // Email of the account, under the name

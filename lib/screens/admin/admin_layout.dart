@@ -14,7 +14,7 @@ import '../../utils/theme_controller.dart';
 import '../../widgets/profile_avatar.dart';
 import '../drawer/about.dart';
 import '../drawer/settings.dart';
-import '../login.dart';
+import '../auth_choice.dart';
 import 'admin_dashboard.dart';
 import 'admin_posts_screen.dart';
 import 'admin_applications_screen.dart';
@@ -92,7 +92,7 @@ class _AdminLayoutState extends State<AdminLayout> {
       AuthService.signOut();
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const LoginPage()),
+        MaterialPageRoute(builder: (_) => const AuthChoicePage()),
             (route) => false,
       );
     }
