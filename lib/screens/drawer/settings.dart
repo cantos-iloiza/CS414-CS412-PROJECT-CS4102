@@ -177,23 +177,41 @@ class _SettingsPageState extends State<SettingsPage> {
           // ACCOUNT
           sectionLabel('Account'),
           card([
-            ListTile(
-              leading: Icon(Icons.lock_outline, color: accent),
-              title: Text(
-                'Change Password',
-                style: TextStyle(
-                  color: titleColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+            // Google-only accounts have no password to change.
+            if (!AuthService.hasPassword)
+              ListTile(
+                leading: Icon(Icons.account_circle_outlined, color: accent),
+                title: Text(
+                  'Signed in with Google',
+                  style: TextStyle(
+                    color: titleColor,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
+                subtitle: Text(
+                  AuthService.currentEmail ?? 'Your Google account',
+                  style: TextStyle(color: subColor, fontSize: 12),
+                ),
+              )
+            else
+              ListTile(
+                leading: Icon(Icons.lock_outline, color: accent),
+                title: Text(
+                  'Change Password',
+                  style: TextStyle(
+                    color: titleColor,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  'Update the password for your account',
+                  style: TextStyle(color: subColor, fontSize: 12),
+                ),
+                trailing: Icon(Icons.chevron_right, color: subColor),
+                onTap: _openChangePassword,
               ),
-              subtitle: Text(
-                'Update the password for your account',
-                style: TextStyle(color: subColor, fontSize: 12),
-              ),
-              trailing: Icon(Icons.chevron_right, color: subColor),
-              onTap: _openChangePassword,
-            ),
           ]),
 
           // APP INFO

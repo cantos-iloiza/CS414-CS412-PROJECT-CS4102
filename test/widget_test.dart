@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pawnder/utils/date_format.dart';
+import 'package:pawnder/utils/name_format.dart';
 import 'package:pawnder/utils/validators.dart';
 
 // Small checks that run without Supabase or a phone: `flutter test`.
@@ -13,6 +14,13 @@ void main() {
     expect(formatTime(DateTime(2026, 11, 27, 20, 5)), '8:05 PM');
     expect(formatTime(DateTime(2026, 11, 27, 0, 30)), '12:30 AM');
     expect(formatTime(DateTime(2026, 11, 27, 12, 0)), '12:00 PM');
+  });
+
+  test('firstName keeps only the first name', () {
+    expect(firstName('Shanea Aninon'), 'Shanea');
+    expect(firstName('Ace Angela Banaag'), 'Ace');
+    expect(firstName('Ma. Clara Cruz'), 'Ma. Clara');
+    expect(firstName('Dane'), 'Dane');
   });
 
   test('validateMobileNumber accepts PH mobile numbers only', () {

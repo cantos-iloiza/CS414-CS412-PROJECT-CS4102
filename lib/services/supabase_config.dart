@@ -15,4 +15,10 @@ class SupabaseConfig {
 
   static const String publishableKey =
       'sb_publishable_sE3GTACZNEHWPW3V9amNJA_iLKuziCG';
+
+  /// Client ID of the "Web application" OAuth client in Google Cloud (the
+  /// same one entered in Supabase > Authentication > Providers > Google).
+  /// Safe to keep in the app. Do NOT put the Client SECRET here.
+  static const String googleWebClientId =
+      '541852348746-jk25uodcuii11qppo2hp59aeduac746p.apps.googleusercontent.com';
 }

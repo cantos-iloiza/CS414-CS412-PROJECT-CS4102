@@ -107,24 +107,26 @@ The app is already connected to the team's Supabase project (`lib/services/supab
 
 | Role | How to get one |
 |---|---|
-| Community Member | Sign up in the app as a **Community Member** (an 8-digit code is sent by email) |
-| Verified Rescuer | Sign up as a **Professional Rescuer** (or apply later from Profile) with your organization details. Rescue permissions unlock after the admin approves the application. Until then, the account works as a regular user. |
+| Community Member | Tap **Get Started → Create Account** and sign up as a **Community Member** (an 8-digit code is sent by email), **or** tap **Continue with Google** and choose *Community Member* on the *Complete Your Account* screen |
+| Verified Rescuer | Sign up (email or Google) as a **Professional Rescuer**, or apply later from Profile, with your organization details. Rescue permissions unlock after the admin approves the application. Until then, the account works as a regular user. |
 | Admin | Created by the team only. Ask the team for the demo admin login. |
 
 > Admin accounts cannot be created from the app. They are assigned in the Supabase dashboard with `supabase/scripts/make_admin.sql`.
 
-> **Note:** the Android application ID is `com.pawnder.app`.
+> **Note:** the Android application ID is `com.pawnder.app`. *Continue with Google* only works in builds signed with a key registered in Google Cloud (see [Backend Setup](#-backend-setup-supabase-and-firebase)).
 
 ---
 
 ## ✨ Features
 
 ### Accounts
+- **Get Started** opens three choices: **Create Account**, **Log In**, or **Continue with Google**
 - **Sign Up** as a Community Member or a Professional Rescuer, with an **8-digit email verification code**
+- **Continue with Google**: the Google account picker opens inside the app. A new Google user completes their account once (*Community Member* or *Professional Rescuer*, and the Terms & Conditions) with no email code or password
 - **Password rules** for new accounts (at least 8 characters, a letter and a number) with a live checklist
 - **Terms & Conditions** must be scrolled to the end before *I Agree* can be tapped
-- **Log In**, **Forgot Password** (code by email), **Change Password**, and **auto-login** when the app is reopened
-- **Profile photo**, saved online and shown on the Profile and in the side drawer
+- **Log In**, **Forgot Password** (code by email), **Change Password** (hidden for Google-only accounts), and **auto-login** that keeps users signed in when the app is reopened
+- **Profile photo** and **editable name**, saved online and shown on the Profile, the side drawer, and the Home greeting (*Welcome* for a new account, *Welcome back* afterwards)
 
 ### Reporting and rescue
 - **Report a Stray**: up to **3 photos**, animal type, urgency (*Urgent*, *Needs Help*, *Sighted*), condition and behavior, a *"Has a collar / looks like someone's pet"* checkbox, a pinned location (*Use my location* or *Pin on map*), and the reporter's **name, phone number, and email**
@@ -207,6 +209,7 @@ Every responder has a track record. A rescue only counts when the responder chec
 | Maps | `flutter_map` + `latlong2` (OpenStreetMap tiles), Google Maps for directions |
 | Location | `geolocator`, `geocoding`, OpenStreetMap Nominatim through `http` |
 | Device features | `image_picker` (camera and gallery), `url_launcher` and `android_intent_plus` (maps, calls, and email) |
+| Google sign-in | `google_sign_in` (account picker inside the app) with Supabase `signInWithIdToken` |
 | Saved settings | `shared_preferences` (dark mode) |
 | Tools | Android Studio, Git and GitHub, Canva (UI design) |
 
@@ -221,7 +224,7 @@ This is only needed to run Pawnder on a **new** Supabase project. The team's pro
 2. In **SQL Editor**, run the migrations in `supabase/migrations/` **once each, in order**:
 
    | File | What it adds |
-         |---|---|
+            |---|---|
    | `0001_pawnder_init.sql` | Tables, functions, security rules, and storage buckets |
    | `0002_my_activity.sql` | Edit and remove your own reports |
    | `0003_my_applications.sql` | Edit and withdraw your own applications |
@@ -229,12 +232,21 @@ This is only needed to run Pawnder on a **new** Supabase project. The team's pro
    | `0005_device_tokens_service_role.sql` | Access for the push Edge Function |
    | `0006_report_contact_and_post_edits.sql` | Reporter contact details and the edit limit for approved posts |
    | `0007_post_edit_limit_two.sql` | Lowers the edit limit for approved posts to 2 |
+   | `0008_google_sign_in.sql` | *Complete Your Account* step for new Google accounts |
 
 3. **Authentication**: turn on *Confirm email*, set the email OTP length to **8**, and set up SMTP (the team uses Gmail SMTP).
 4. Create the admin: sign up in the app, then run `supabase/scripts/make_admin.sql` (change the email first).
 5. Optional: `supabase/scripts/check_setup.sql` checks the setup, `seed_demo.sql` adds demo reports and pets, and `delete_test_accounts.sql` removes test accounts.
 
-> New database changes go in a **new** migration file (`0007_...sql`). Old migrations are never edited or run again.
+> New database changes go in a **new** migration file (`0009_...sql`). Old migrations are never edited or run again.
+
+### Sign in with Google
+1. In **Google Cloud Console** (the Firebase project), set up the **OAuth consent screen**: app name, support email, home page (the GitHub repo), privacy policy ([`PRIVACY.md`](PRIVACY.md)), and authorized domains (`<project-ref>.supabase.co` and `github.com`). Then **Publish app**.
+2. Create an OAuth client of type **Web application** with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`. Put its **Client ID** in `SupabaseConfig.googleWebClientId` (`lib/services/supabase_config.dart`).
+3. Create an OAuth client of type **Android** for each computer that builds the app: package `com.pawnder.app` and the **SHA-1** from `cd android && ./gradlew signingReport`.
+4. In **Supabase → Authentication → Providers → Google**: enable it, enter the Web **Client ID** and **Client Secret**, and turn on **Skip nonce checks**.
+
+> The Client **Secret** goes in Supabase only. Never put it in the app or on GitHub.
 
 ### Push notifications (Firebase)
 1. Create a Firebase project with an Android app for `com.pawnder.app`, and put `google-services.json` in `android/app/`.
@@ -242,7 +254,7 @@ This is only needed to run Pawnder on a **new** Supabase project. The team's pro
 3. In **Edge Functions → Secrets**, add `FCM_SERVICE_ACCOUNT` (the Firebase service account JSON) and `WEBHOOK_SECRET`.
 4. Add a **Database Webhook** on `notifications` (Insert) that sends a POST to the `send-push` function with the header `x-webhook-secret`.
 
-> Never commit the Supabase secret key, the database password, the Gmail App Password, or the Firebase service account key.
+> Never commit the Supabase secret key, the database password, the Gmail App Password, the Firebase service account key, or the Google OAuth Client Secret.
 
 ---
 
@@ -257,7 +269,7 @@ lib/
 ├── screens/                  # User screens (welcome, login, home, map, reports, adopt, profile, forms, ...)
 │   ├── admin/                # Admin dashboard, posts, applications, reported content, rescuers
 │   └── drawer/               # About, Settings, Help & Support, Terms, Privacy Policy
-├── utils/                    # Colors, styles, validators, theme controller, responsive layout
+├── utils/                    # Colors, styles, validators, date and name formats, theme controller, responsive layout
 └── widgets/                  # Reusable widgets (cards, photo gallery, profile avatar, field labels, ...)
 
 supabase/
@@ -266,6 +278,7 @@ supabase/
 └── scripts/                  # Admin, setup check, demo data, and test account scripts
 
 android/app/google-services.json   # Firebase config for push notifications
+PRIVACY.md                         # Privacy policy (linked from the Google sign-in screen)
 ```
 
 ---
@@ -277,7 +290,8 @@ android/app/google-services.json   # Firebase config for push notifications
 - **Report contact details** are visible to logged-in users so the owner of a lost pet can reach the reporter.
 - **No IDs are uploaded.** Adopters agree to present a valid ID in person, in line with the **Data Privacy Act of 2012 (RA 10173)**.
 - **Nothing important is deleted.** Removed reports, posts, and content are hidden and kept for records. Problem accounts are restricted instead of deleted.
-- **Passwords** are handled by Supabase Auth and are never stored by the app.
+- **Passwords** are handled by Supabase Auth and are never stored by the app. With Google sign-in, Pawnder receives only the name, email, and profile picture link, never the Google password.
+- Full privacy policy: [`PRIVACY.md`](PRIVACY.md).
 
 ---
 
@@ -294,6 +308,7 @@ android/app/google-services.json   # Firebase config for push notifications
 - **Free services:** OpenStreetMap Nominatim allows about 1 request per second; Gmail SMTP limits how many emails can be sent; the free Supabase project pauses after a week without use.
 - **Partner organization:** [Strays Worth Saving](https://swsph.org/) is a proposed partner only and has not been contacted.
 - **Rescuer verification depends on the admin**, so approval is not instant.
+- **Google sign-in** only works in builds signed with a key whose SHA-1 is registered in Google Cloud. Admin accounts use email and password.
 - **Platforms:** built and tested for Android.
 
 ---

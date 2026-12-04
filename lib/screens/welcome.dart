@@ -7,7 +7,8 @@ import '../services/response_service.dart';
 import '../utils/app_colors.dart';
 import 'admin/admin_layout.dart';
 import 'main_layout.dart';
-import 'signup.dart';
+import 'auth_choice.dart';
+import 'complete_account_screen.dart';
 
 // ===============================
 // WELCOME PAGE
@@ -124,6 +125,9 @@ class _WelcomePageState extends State<WelcomePage>
       case SessionStatus.ready:
         if (AuthService.isCurrentAdmin) {
           _goTo(AdminLayout(name: AuthService.currentName));
+        } else if (AuthService.needsAccountSetup) {
+          // New Google account that closed the app before finishing.
+          _goTo(const CompleteAccountScreen());
         } else {
           unawaited(ResponseService.loadMe());
           _goTo(MainLayout(
@@ -221,7 +225,7 @@ class _WelcomePageState extends State<WelcomePage>
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const SignUpPage()),
+              MaterialPageRoute(builder: (context) => const AuthChoicePage()),
             );
           },
           icon: const Icon(Icons.pets, size: 22, color: kBlue),

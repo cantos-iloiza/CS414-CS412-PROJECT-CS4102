@@ -4,6 +4,7 @@ import '../../services/adoption_service.dart';
 import '../../services/application_service.dart';
 import '../../services/auth_service.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/name_format.dart';
 import '../../services/content_report_service.dart';
 import '../../utils/responsive.dart';
 import '../../widgets/admin_top_bar.dart';
@@ -63,7 +64,7 @@ class AdminDashboard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Welcome, ${name.isNotEmpty ? name : 'Admin'}!',
+                        'Welcome, ${name.isNotEmpty ? firstName(name) : 'Admin'}!',
                         style: TextStyle(
                           color: kNavy,
                           fontSize: 24,

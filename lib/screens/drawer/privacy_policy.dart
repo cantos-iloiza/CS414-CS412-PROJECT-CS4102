@@ -36,7 +36,7 @@ class PrivacyPolicyPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Last Updated: November 2026',
+              'Last Updated: December 2026',
               style: TextStyle(
                 color: kHintGray,
                 fontSize: 12,
@@ -70,10 +70,14 @@ class PrivacyPolicyPage extends StatelessWidget {
               '1. Information We Collect',
               'Depending on how you use the application, we may collect:',
               bullets: [
-                'Account information: your name, email address, and password.',
+                'Account information: your name, email address, and password. '
+                    'If you sign in with Google, we receive your name, email '
+                    'address, and profile picture link from Google, but never '
+                    'your Google password.',
                 'Profile photo: if you choose to add one.',
                 'Stray reports: photos of the animal, animal type, urgency '
-                    'level, description, and the pinned location or address.',
+                    'level, description, the pinned location or address, and '
+                    'the contact person, phone number, and email you enter.',
                 'Adoption posts: the pet\'s details and photos, your address '
                     '(barangay and city), and your contact person, phone '
                     'number, and email address.',
@@ -119,9 +123,10 @@ class PrivacyPolicyPage extends StatelessWidget {
               '4. Who Can See Your Information',
               '',
               bullets: [
-                'Stray reports, including the photo, description, and '
-                    'location, are visible to other Pawnder users so that '
-                    'rescuers can find the animal.',
+                'Stray reports, including the photos, description, '
+                    'location, and the reporter\'s contact details, are '
+                    'visible to other Pawnder users so that rescuers and pet '
+                    'owners can respond.',
                 'Adoption posts are visible in the Adoption Board. Your '
                     'contact person, phone number, and email address stay '
                     'hidden until an applicant passes admin screening.',

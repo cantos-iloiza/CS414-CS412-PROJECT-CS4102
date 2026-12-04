@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'push_service.dart';
+import 'supabase_config.dart';
 
 import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'report_service.dart';
@@ -65,11 +67,33 @@ class AuthService {
 
   static bool get isCurrentRestricted => _isRestricted;
 
+  // True right after a NEW account is made (email code verified, or Google
+  // account setup finished). Home then says "Welcome," instead of
+  // "Welcome back,". Resets on log out and when the app is reopened.
+  static bool _justJoined = false;
+  static bool get justJoined => _justJoined;
+
+  // New Google account that has not finished "Complete your account" yet.
+  static bool _needsSetup = false;
+  static bool get needsAccountSetup => _needsSetup && !_isAdmin;
+
+  /// False for accounts made with Google that never set a password, so
+  /// Settings hides Change Password for them.
+  static bool get hasPassword {
+    final dynamic providers = _user?.appMetadata['providers'];
+    if (providers is List) return providers.contains('email');
+    return (_user?.appMetadata['provider'] ?? 'email') == 'email';
+  }
+
   // Profile photo (`avatars` bucket). Null = no photo yet.
   static String? _avatarPath;
 
   /// Web link of the profile photo. Drawers and Profile listen to this.
   static final ValueNotifier<String?> avatarUrl = ValueNotifier<String?>(null);
+
+  /// Goes up when the user's name changes (Profile > edit name), so Home,
+  /// Profile and the drawer show the new name.
+  static final ValueNotifier<int> nameChanges = ValueNotifier<int>(0);
 
   static void _setAvatar(String? path) {
     _avatarPath = path;
@@ -105,13 +129,19 @@ class AuthService {
   /// Only logs out when the SERVER says the session is invalid, the
   /// account was deleted, or it is restricted. No internet = offline.
   static Future<SessionStatus> restoreSession() async {
-    if (_user == null) return SessionStatus.none;
+    final Session? session = _db.auth.currentSession;
+    if (session == null) return SessionStatus.none;
     try {
+      // The access token only lasts 1 hour. After a few days it has
+      // expired, so get a new one with the saved refresh token FIRST.
+      // Otherwise the server answers "expired" and a valid login would be
+      // mistaken for an invalid one.
+      if (session.isExpired) await _db.auth.refreshSession();
       await _db.auth.getUser();
       await _fetchProfile();
     } on AuthException catch (e) {
-      final String? s = e.statusCode;
-      if (s == '401' || s == '403' || s == '404') {
+      debugPrint('Restore session: ${e.code} ${e.statusCode} ${e.message}');
+      if (_isSessionGone(e)) {
         await signOut();
         return SessionStatus.none;
       }
@@ -137,6 +167,25 @@ class AuthService {
     return SessionStatus.ready;
   }
 
+  /// True only when the server says the saved login can no longer be used
+  /// (logged out elsewhere, refresh token used up, account deleted or
+  /// banned). Network problems and a busy server are NOT a reason to log out.
+  static bool _isSessionGone(AuthException e) {
+    if (e is AuthRetryableFetchException) return false;
+    if (e is AuthSessionMissingException) return true;
+    const Set<String> goneCodes = {
+      'refresh_token_not_found',
+      'refresh_token_already_used',
+      'session_not_found',
+      'session_expired',
+      'user_not_found',
+      'user_banned',
+    };
+    if (goneCodes.contains(e.code)) return true;
+    final String? s = e.statusCode;
+    return s == '400' || s == '401' || s == '403' || s == '404';
+  }
+
   /// Clears everything remembered about the logged-in user (details and
   /// cached reports/stats) so the next account never sees old data.
   static void endSession() {
@@ -144,6 +193,8 @@ class AuthService {
     _name = null;
     _isAdmin = false;
     _isRestricted = false;
+    _needsSetup = false;
+    _justJoined = false;
     _userCount = 0;
     _sessionActive = false;
     _setAvatar(null);
@@ -159,12 +210,108 @@ class AuthService {
   static Future<void> signOut() async {
     await PushService.unregister(); // habang may session pa
     endSession();
+    // Also forget the Google account, so the picker shows next time.
+    if (_googleReady != null) {
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {}
+    }
     try {
       await _db.auth.signOut();
     } catch (e) {
       // Still logged out on this phone even if the server can't be reached.
       debugPrint('Sign out error: $e');
     }
+  }
+
+  // ---------------------------------------------------------------- Google
+
+  // GoogleSignIn must be set up once before it is used.
+  static Future<void>? _googleReady;
+  static Future<void> _initGoogle() =>
+      _googleReady ??= GoogleSignIn.instance.initialize(
+        serverClientId: SupabaseConfig.googleWebClientId,
+      );
+
+  /// Shows the Google account picker inside the app, then logs in to
+  /// Supabase with the Google ID token. A new Google user gets an account
+  /// automatically. Returns false if the user closed the picker.
+  /// Throws [AuthFailure].
+  static Future<bool> signInWithGoogle() async {
+    if (kIsWeb) {
+      throw const AuthFailure('Google sign-in works in the Android app.');
+    }
+    endSession(); // forget the previous account's data first
+
+    final GoogleSignInAccount account;
+    try {
+      await _initGoogle();
+      account = await GoogleSignIn.instance.authenticate();
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) return false;
+      debugPrint('Google sign-in error: ${e.code} ${e.description}');
+      throw const AuthFailure(
+          'Could not sign in with Google. Please try again.');
+    } catch (e) {
+      debugPrint('Google sign-in error: $e');
+      throw AuthFailure(_isNetworkError(e)
+          ? _noInternet
+          : 'Could not sign in with Google. Please try again.');
+    }
+
+    final String? idToken = account.authentication.idToken;
+    if (idToken == null) {
+      throw const AuthFailure(
+          'Could not sign in with Google. Please try again.');
+    }
+
+    // Optional: lets Supabase double-check the Google login.
+    String? accessToken;
+    try {
+      final authorization = await account.authorizationClient
+          .authorizationForScopes(const ['email', 'profile']);
+      accessToken = authorization?.accessToken;
+    } catch (_) {
+      accessToken = null;
+    }
+
+    await _run(() => _db.auth.signInWithIdToken(
+      provider: OAuthProvider.google,
+      idToken: idToken,
+      accessToken: accessToken,
+    ));
+    await _loadProfile();
+    if (_isRestricted) {
+      await signOut();
+      throw const AuthFailure('Your account has been restricted.');
+    }
+    _sessionActive = true;
+    unawaited(PushService.register());
+    return true;
+  }
+
+  /// "Complete your account" for a new Google account. Pass
+  /// [rescuerApplication] (same keys as [signUp]) for a Professional
+  /// Rescuer, or null for a Community Member. Throws [AuthFailure].
+  static Future<void> completeAccountSetup(
+      Map<String, String>? rescuerApplication) async {
+    final Map<String, String> r = rescuerApplication ?? const {};
+    try {
+      await _db.rpc('complete_account_setup', params: {
+        'p_organization': r['organization'],
+        'p_role_in_org': r['role_in_org'],
+        'p_contact_person': r['contact_person'],
+        'p_contact_number': r['contact_number'],
+        'p_official_page': r['official_page'],
+      });
+    } catch (e) {
+      debugPrint('Complete account error: $e');
+      throw AuthFailure(_isNetworkError(e)
+          ? _noInternet
+          : 'Could not save your account. Please try again.');
+    }
+    _needsSetup = false;
+    _justJoined = true;
   }
 
   // ---------------------------------------------------------------- Sign up
@@ -226,6 +373,7 @@ class AuthService {
       throw const AuthFailure('Your account has been restricted.');
     }
     _sessionActive = true;
+    _justJoined = true;
     unawaited(PushService.register());
   }
 
@@ -289,13 +437,14 @@ class AuthService {
   static Future<void> _fetchProfile() async {
     final Map<String, dynamic> row = await _db
         .from('profiles')
-        .select('full_name, role, is_restricted, avatar_path')
+        .select('full_name, role, is_restricted, avatar_path, needs_setup')
         .eq('id', currentUserId!)
         .single();
 
     _name = row['full_name'] as String?;
     _isAdmin = row['role'] == 'admin';
     _isRestricted = row['is_restricted'] == true;
+    _needsSetup = row['needs_setup'] == true;
     _setAvatar(row['avatar_path'] as String?);
     if (_isAdmin) await refreshUserCount();
   }
@@ -353,6 +502,29 @@ class AuthService {
         await _db.storage.from('avatars').remove([oldPath]);
       } catch (_) {}
     }
+  }
+
+  /// Profile > edit name. Saves the new name (the photo stays the same).
+  /// Throws [AuthFailure].
+  static Future<void> updateName(String name) async {
+    final String trimmed = name.trim();
+    if (trimmed.isEmpty) throw const AuthFailure('Please enter your name.');
+    if (trimmed.length > 80) {
+      throw const AuthFailure('Please use 80 characters or fewer.');
+    }
+    try {
+      await _db.rpc('update_my_profile', params: {
+        'p_full_name': trimmed,
+        'p_avatar_path': _avatarPath, // keep the current photo
+      });
+    } catch (e) {
+      debugPrint('Update name error: $e');
+      throw AuthFailure(_isNetworkError(e)
+          ? _noInternet
+          : 'Could not save your name. Please try again.');
+    }
+    _name = trimmed;
+    nameChanges.value++;
   }
 
   /// Removes the profile photo (back to the default icon).
