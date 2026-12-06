@@ -23,6 +23,7 @@ import 'drawer/settings.dart';
 import 'drawer/help_support.dart';
 import 'drawer/terms_conditions.dart';
 import 'drawer/privacy_policy.dart';
+import 'insights.dart';
 import '../widgets/profile_avatar.dart';
 
 class MainLayout extends StatefulWidget {
@@ -111,6 +112,14 @@ class _MainLayoutState extends State<MainLayout> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+    );
+  }
+
+  void _openInsights(BuildContext drawerContext) {
+    Navigator.pop(drawerContext);
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const InsightsPage()),
     );
   }
 
@@ -331,6 +340,11 @@ class _MainLayoutState extends State<MainLayout> {
                 const SizedBox(height: 10),
 
                 // GENERAL MENU ITEMS
+                _drawerItem(
+                  Icons.insights,
+                  'Insights',
+                  onTap: _openInsights,
+                ),
                 _drawerItem(
                   Icons.help_outline,
                   'Help & Support',

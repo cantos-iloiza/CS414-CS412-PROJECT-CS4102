@@ -1,0 +1,923 @@
+{
+  "title": "Rabies in ASEAN",
+  "source": "WHO Global Health Observatory via Our World in Data (CC BY-NC-SA 4.0)",
+  "updated": "2026-12-06",
+  "headlines": [
+    {
+      "value": "425",
+      "label": "rabies deaths in the Philippines in 2024",
+      "detail": "That is the highest yearly count since 2010, and 42% more than the 299 deaths reported in 2010."
+    },
+    {
+      "value": "63%",
+      "label": "more deaths per year in 2023–2024 than in 2010–2022",
+      "detail": "The Philippines averaged 412.5 deaths a year in 2023–2024, compared with 253.7 a year in 2010–2022."
+    },
+    {
+      "value": "55%",
+      "label": "of ASEAN's reported rabies deaths (2019–2023) were in the Philippines",
+      "detail": "1,508 of the region's 2,738 reported deaths, more than any other ASEAN country."
+    },
+    {
+      "value": "2 of 10",
+      "label": "ASEAN countries are rabies-free",
+      "detail": "Brunei and Singapore report no rabies deaths, which shows that ending rabies is possible in this region."
+    }
+  ],
+  "countries": [
+    {
+      "name": "Philippines",
+      "code": "PHL",
+      "rabies_free": false,
+      "series": [
+        {
+          "year": 2010,
+          "deaths": 299,
+          "status": "ok"
+        },
+        {
+          "year": 2011,
+          "deaths": 229,
+          "status": "ok"
+        },
+        {
+          "year": 2012,
+          "deaths": 213,
+          "status": "ok"
+        },
+        {
+          "year": 2013,
+          "deaths": 205,
+          "status": "ok"
+        },
+        {
+          "year": 2014,
+          "deaths": 236,
+          "status": "ok"
+        },
+        {
+          "year": 2015,
+          "deaths": 217,
+          "status": "ok"
+        },
+        {
+          "year": 2016,
+          "deaths": 209,
+          "status": "ok"
+        },
+        {
+          "year": 2017,
+          "deaths": 261,
+          "status": "ok"
+        },
+        {
+          "year": 2018,
+          "deaths": 321,
+          "status": "ok"
+        },
+        {
+          "year": 2019,
+          "deaths": 307,
+          "status": "ok"
+        },
+        {
+          "year": 2020,
+          "deaths": 235,
+          "status": "ok"
+        },
+        {
+          "year": 2021,
+          "deaths": 282,
+          "status": "ok"
+        },
+        {
+          "year": 2022,
+          "deaths": 284,
+          "status": "ok"
+        },
+        {
+          "year": 2023,
+          "deaths": 400,
+          "status": "ok"
+        },
+        {
+          "year": 2024,
+          "deaths": 425,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "name": "Indonesia",
+      "code": "IDN",
+      "rabies_free": false,
+      "series": [
+        {
+          "year": 2010,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2011,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2012,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2013,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2014,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2015,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2016,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2017,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2018,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2019,
+          "deaths": 106,
+          "status": "ok"
+        },
+        {
+          "year": 2020,
+          "deaths": 40,
+          "status": "ok"
+        },
+        {
+          "year": 2021,
+          "deaths": 62,
+          "status": "ok"
+        },
+        {
+          "year": 2022,
+          "deaths": 96,
+          "status": "ok"
+        },
+        {
+          "year": 2023,
+          "deaths": 146,
+          "status": "ok"
+        },
+        {
+          "year": 2024,
+          "deaths": 122,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "name": "Vietnam",
+      "code": "VNM",
+      "rabies_free": false,
+      "series": [
+        {
+          "year": 2010,
+          "deaths": 87,
+          "status": "ok"
+        },
+        {
+          "year": 2011,
+          "deaths": 110,
+          "status": "ok"
+        },
+        {
+          "year": 2012,
+          "deaths": 98,
+          "status": "ok"
+        },
+        {
+          "year": 2013,
+          "deaths": 105,
+          "status": "ok"
+        },
+        {
+          "year": 2014,
+          "deaths": 67,
+          "status": "ok"
+        },
+        {
+          "year": 2015,
+          "deaths": 78,
+          "status": "ok"
+        },
+        {
+          "year": 2016,
+          "deaths": 91,
+          "status": "ok"
+        },
+        {
+          "year": 2017,
+          "deaths": 74,
+          "status": "ok"
+        },
+        {
+          "year": 2018,
+          "deaths": 103,
+          "status": "ok"
+        },
+        {
+          "year": 2019,
+          "deaths": 81,
+          "status": "ok"
+        },
+        {
+          "year": 2020,
+          "deaths": 78,
+          "status": "ok"
+        },
+        {
+          "year": 2021,
+          "deaths": 66,
+          "status": "ok"
+        },
+        {
+          "year": 2022,
+          "deaths": 70,
+          "status": "ok"
+        },
+        {
+          "year": 2023,
+          "deaths": 82,
+          "status": "ok"
+        },
+        {
+          "year": 2024,
+          "deaths": 0,
+          "status": "excluded"
+        }
+      ]
+    },
+    {
+      "name": "Myanmar",
+      "code": "MMR",
+      "rabies_free": false,
+      "series": [
+        {
+          "year": 2010,
+          "deaths": 215,
+          "status": "ok"
+        },
+        {
+          "year": 2011,
+          "deaths": 242,
+          "status": "ok"
+        },
+        {
+          "year": 2012,
+          "deaths": 179,
+          "status": "ok"
+        },
+        {
+          "year": 2013,
+          "deaths": 176,
+          "status": "ok"
+        },
+        {
+          "year": 2014,
+          "deaths": 122,
+          "status": "ok"
+        },
+        {
+          "year": 2015,
+          "deaths": 103,
+          "status": "ok"
+        },
+        {
+          "year": 2016,
+          "deaths": 62,
+          "status": "ok"
+        },
+        {
+          "year": 2017,
+          "deaths": 6,
+          "status": "excluded"
+        },
+        {
+          "year": 2018,
+          "deaths": 71,
+          "status": "ok"
+        },
+        {
+          "year": 2019,
+          "deaths": 69,
+          "status": "ok"
+        },
+        {
+          "year": 2020,
+          "deaths": 53,
+          "status": "ok"
+        },
+        {
+          "year": 2021,
+          "deaths": 20,
+          "status": "ok"
+        },
+        {
+          "year": 2022,
+          "deaths": 55,
+          "status": "ok"
+        },
+        {
+          "year": 2023,
+          "deaths": 53,
+          "status": "ok"
+        },
+        {
+          "year": 2024,
+          "deaths": 82,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "name": "Malaysia",
+      "code": "MYS",
+      "rabies_free": false,
+      "series": [
+        {
+          "year": 2010,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2011,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2012,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2013,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2014,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2015,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2016,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2017,
+          "deaths": 6,
+          "status": "ok"
+        },
+        {
+          "year": 2018,
+          "deaths": 10,
+          "status": "ok"
+        },
+        {
+          "year": 2019,
+          "deaths": 6,
+          "status": "ok"
+        },
+        {
+          "year": 2020,
+          "deaths": 9,
+          "status": "ok"
+        },
+        {
+          "year": 2021,
+          "deaths": 10,
+          "status": "ok"
+        },
+        {
+          "year": 2022,
+          "deaths": 16,
+          "status": "ok"
+        },
+        {
+          "year": 2023,
+          "deaths": 21,
+          "status": "ok"
+        },
+        {
+          "year": 2024,
+          "deaths": 8,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "name": "Laos",
+      "code": "LAO",
+      "rabies_free": false,
+      "series": [
+        {
+          "year": 2010,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2011,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2012,
+          "deaths": 7,
+          "status": "ok"
+        },
+        {
+          "year": 2013,
+          "deaths": 13,
+          "status": "ok"
+        },
+        {
+          "year": 2014,
+          "deaths": 4,
+          "status": "ok"
+        },
+        {
+          "year": 2015,
+          "deaths": 3,
+          "status": "ok"
+        },
+        {
+          "year": 2016,
+          "deaths": 2,
+          "status": "ok"
+        },
+        {
+          "year": 2017,
+          "deaths": 4,
+          "status": "ok"
+        },
+        {
+          "year": 2018,
+          "deaths": 2,
+          "status": "ok"
+        },
+        {
+          "year": 2019,
+          "deaths": 9,
+          "status": "ok"
+        },
+        {
+          "year": 2020,
+          "deaths": 11,
+          "status": "ok"
+        },
+        {
+          "year": 2021,
+          "deaths": 12,
+          "status": "ok"
+        },
+        {
+          "year": 2022,
+          "deaths": 20,
+          "status": "ok"
+        },
+        {
+          "year": 2023,
+          "deaths": 4,
+          "status": "ok"
+        },
+        {
+          "year": 2024,
+          "deaths": null,
+          "status": "no_data"
+        }
+      ]
+    },
+    {
+      "name": "Thailand",
+      "code": "THA",
+      "rabies_free": false,
+      "series": [
+        {
+          "year": 2010,
+          "deaths": 15,
+          "status": "ok"
+        },
+        {
+          "year": 2011,
+          "deaths": 8,
+          "status": "ok"
+        },
+        {
+          "year": 2012,
+          "deaths": 5,
+          "status": "ok"
+        },
+        {
+          "year": 2013,
+          "deaths": 5,
+          "status": "ok"
+        },
+        {
+          "year": 2014,
+          "deaths": 6,
+          "status": "ok"
+        },
+        {
+          "year": 2015,
+          "deaths": 5,
+          "status": "ok"
+        },
+        {
+          "year": 2016,
+          "deaths": 14,
+          "status": "ok"
+        },
+        {
+          "year": 2017,
+          "deaths": 11,
+          "status": "ok"
+        },
+        {
+          "year": 2018,
+          "deaths": 18,
+          "status": "ok"
+        },
+        {
+          "year": 2019,
+          "deaths": 3,
+          "status": "ok"
+        },
+        {
+          "year": 2020,
+          "deaths": 3,
+          "status": "ok"
+        },
+        {
+          "year": 2021,
+          "deaths": 4,
+          "status": "ok"
+        },
+        {
+          "year": 2022,
+          "deaths": 3,
+          "status": "ok"
+        },
+        {
+          "year": 2023,
+          "deaths": 6,
+          "status": "ok"
+        },
+        {
+          "year": 2024,
+          "deaths": 4,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "name": "Cambodia",
+      "code": "KHM",
+      "rabies_free": false,
+      "series": [
+        {
+          "year": 2010,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2011,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2012,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2013,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2014,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2015,
+          "deaths": 5,
+          "status": "ok"
+        },
+        {
+          "year": 2016,
+          "deaths": 6,
+          "status": "ok"
+        },
+        {
+          "year": 2017,
+          "deaths": 5,
+          "status": "ok"
+        },
+        {
+          "year": 2018,
+          "deaths": 3,
+          "status": "ok"
+        },
+        {
+          "year": 2019,
+          "deaths": 9,
+          "status": "ok"
+        },
+        {
+          "year": 2020,
+          "deaths": 1,
+          "status": "ok"
+        },
+        {
+          "year": 2021,
+          "deaths": 2,
+          "status": "ok"
+        },
+        {
+          "year": 2022,
+          "deaths": 1,
+          "status": "ok"
+        },
+        {
+          "year": 2023,
+          "deaths": 3,
+          "status": "ok"
+        },
+        {
+          "year": 2024,
+          "deaths": 7,
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "name": "Singapore",
+      "code": "SGP",
+      "rabies_free": true,
+      "series": [
+        {
+          "year": 2010,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2011,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2012,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2013,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2014,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2015,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2016,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2017,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2018,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2019,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2020,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2021,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2022,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2023,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2024,
+          "deaths": null,
+          "status": "no_data"
+        }
+      ]
+    },
+    {
+      "name": "Brunei",
+      "code": "BRN",
+      "rabies_free": true,
+      "series": [
+        {
+          "year": 2010,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2011,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2012,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2013,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2014,
+          "deaths": 0,
+          "status": "ok"
+        },
+        {
+          "year": 2015,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2016,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2017,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2018,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2019,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2020,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2021,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2022,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2023,
+          "deaths": null,
+          "status": "no_data"
+        },
+        {
+          "year": 2024,
+          "deaths": 0,
+          "status": "ok"
+        }
+      ]
+    }
+  ],
+  "ranking": {
+    "years": "2019–2023",
+    "total": [
+      {
+        "country": "Philippines",
+        "value": 1508,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Indonesia",
+        "value": 450,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Vietnam",
+        "value": 377,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Myanmar",
+        "value": 250,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Malaysia",
+        "value": 62,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Laos",
+        "value": 56,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Thailand",
+        "value": 19,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Cambodia",
+        "value": 16,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Singapore",
+        "value": 0,
+        "rabies_free": true,
+        "has_data": true
+      },
+      {
+        "country": "Brunei",
+        "value": 0,
+        "rabies_free": true,
+        "has_data": false
+      }
+    ]
+  },
+  "why_it_matters": [
+    "The Philippines reports more rabies deaths than any other ASEAN country, and the yearly count reached 425 in 2024.",
+    "Almost all human rabies comes from the bite of an infected dog, and many of those dogs are unvaccinated strays.",
+    "Reporting a stray in Pawnder helps rescuers reach animals sooner, so they can be cared for, vaccinated and rehomed instead of left on the street."
+  ],
+  "notes": [
+    "These are reported deaths. Some countries count only lab-confirmed cases, so the real numbers are likely higher.",
+    "Values that looked like reporting errors are marked \"excluded\", and years a country did not report are shown as \"no data\". Totals are not adjusted for population size."
+  ]
+}
