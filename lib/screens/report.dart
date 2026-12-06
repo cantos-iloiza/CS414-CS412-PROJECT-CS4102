@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../models/stray_report.dart';
 import '../services/report_service.dart';
+import '../services/response_service.dart';
 import '../utils/app_colors.dart';
 import '../widgets/report_card.dart';
 import 'report_details_screen.dart';
+import 'rescue_run_screen.dart';
 import '../utils/responsive.dart';
 
 /// Reports tab: the community reports bulletin (list + filters).
@@ -54,6 +56,63 @@ class _ReportsPageState extends State<ReportsPage> {
           onChanged: (_) {}, // the list updates itself (ReportService)
         ),
       ),
+    );
+  }
+
+  void _openRunPlanner() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const RescueRunScreen()),
+    );
+  }
+
+  /// "Plan my run" card. Only Verified Rescuers see it.
+  Widget _runPlannerCard() {
+    return ListenableBuilder(
+      listenable: ResponseService.changes,
+      builder: (context, _) {
+        if (!ResponseService.isCurrentVerified) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Material(
+            color: kPeach,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: _openRunPlanner,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                child: Row(
+                  children: [
+                    const Icon(Icons.alt_route, color: kBlue),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Plan my run',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: kNavy,
+                            ),
+                          ),
+                          Text(
+                            'Pick reports and get the best order to visit them',
+                            style: TextStyle(fontSize: 12, color: kHintGray),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, color: kBlue),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -146,6 +205,7 @@ class _ReportsPageState extends State<ReportsPage> {
               ),
             ],
           ),
+          _runPlannerCard(),
           const SizedBox(height: 12),
           // All four filters on one line; each chip takes an equal share.
           Row(

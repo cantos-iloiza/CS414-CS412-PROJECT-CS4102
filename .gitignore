@@ -50,3 +50,4 @@ app.*.map.json
 hs_err_pid*.log
 
 android/build/
+__pycache__/
