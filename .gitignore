@@ -50,3 +50,6 @@ app.*.map.json
 hs_err_pid*.log
 
 android/build/
+
+web/
+.venv/
