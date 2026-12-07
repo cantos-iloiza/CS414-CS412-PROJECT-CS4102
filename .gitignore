@@ -53,3 +53,5 @@ android/build/
 
 web/
 .venv/
+__pycache__/
+
