@@ -149,7 +149,7 @@ The planner only reads reports and does not change the database, so no new table
 |---|---|---|
 | `ai/test_planner.py` | A* equals brute force on 300 random cases (1 to 7 reports); uniform cost search gives the same cost; A* never expands more states; no baseline beats A*; the heuristic is consistent on 200 random states; edge cases (0 or 1 report, more than 10, same urgency on a line, date order) | All pass |
 | `test/rescue_planner_test.dart` | The distance matches the Python version; the demo case gives the same order and cost as Python; A* equals brute force on 150 random cases; 0, 1 and 10 reports work and 11 are refused; the Urgent-vs-closer example above | All pass (`flutter test`) |
-| Manual test on a phone | As a Verified Rescuer: the card shows, the plan appears on the map, and Google Maps opens the route. As a regular user: the card is hidden | See [Screenshots](#screenshots) |
+| Manual test on a phone | As a Verified Rescuer: the card shows, the plan appears on the map, and Google Maps opens the route. As a regular user: the card is hidden | Verified Rescuer flow checked on an Android phone (see [Screenshots](#screenshots)) |
 
 ## Methods compared
 
@@ -191,11 +191,16 @@ We ran 1,400 simulated runs of 4 to 10 reports around Batangas City (fixed rando
 
 ## Screenshots
 
-<!-- Put the phone screenshots in ai/screenshots/ with these names. -->
+Taken on an Android phone, logged in as a Verified Rescuer.
 
-| Plan my run card | Picking reports | The planned run |
-|---|---|---|
-| <img src="screenshots/1-plan-card.png" width="220"> | <img src="screenshots/2-pick-reports.png" width="220"> | <img src="screenshots/3-planned-run.png" width="220"> |
+| 1. Plan my run card | 2. Picking reports | 3. The planned run | 4. Ordered list |
+|---|---|---|---|
+| <img src="screenshots/1-plan-card.jpg" width="200"> | <img src="screenshots/2-pick-reports.jpg" width="200"> | <img src="screenshots/3-planned-run.jpg" width="200"> | <img src="screenshots/4-planned-run-list.jpg" width="200"> |
+
+1. **Reports list:** the Plan my run card appears under the title for Verified Rescuers only.
+2. **Picking reports:** open reports, closest first, with their urgency color and distance. The button stays disabled until at least 2 are picked.
+3. **The planned run:** the route from the rescuer (blue dot) through the stops in A* order, numbered and colored by urgency. In this run the best order happens to match the closest-first order, because the two Urgent dogs are also the closest, and the summary says so.
+4. **Ordered list:** each stop with the km travelled before reaching it, and the button that opens the route in Google Maps.
 
 ## Limits
 

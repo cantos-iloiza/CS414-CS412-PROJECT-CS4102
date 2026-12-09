@@ -357,7 +357,7 @@ class _RescueRunScreenState extends State<RescueRunScreen> {
           ),
           const SimpleAttributionWidget(
             source: Text('OpenStreetMap contributors'),
-            alignment: Alignment.topLeft,
+            alignment: Alignment.bottomRight,
           ),
         ],
       ),
