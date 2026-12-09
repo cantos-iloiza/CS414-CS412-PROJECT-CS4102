@@ -964,6 +964,12 @@
         "value": 0.0,
         "rabies_free": true,
         "has_data": true
+      },
+      {
+        "country": "Brunei",
+        "value": 0.0,
+        "rabies_free": true,
+        "has_data": false
       }
     ]
   },

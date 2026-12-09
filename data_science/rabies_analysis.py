@@ -116,9 +116,17 @@ def rank_totals(df, years):
 
 def rank_per_million(df, years):
     """Deaths per million people per year in the window (needs population).
-    = total deaths / total person-years * 1,000,000"""
+    = total deaths / total person-years * 1,000,000
+    Rabies-free countries are included (0) so the comparison shows all of ASEAN,
+    as in rank_totals. A rabies-free country with no rows in the window (Brunei)
+    gets 0 only as a placeholder, not as a real rate: the charts and the app show
+    it as "no reports" (they check whether the country has rows in the window)."""
     pm = window_rows(df, years).groupby("country")[["deaths", "population"]].sum()
-    return (pm["deaths"] / pm["population"] * 1_000_000).sort_values(ascending=False)
+    rate = pm["deaths"] / pm["population"] * 1_000_000
+    for c in RABIES_FREE:          # make sure they appear even if they have no rows
+        rate.loc[c] = rate.get(c, 0)
+    # "stable" keeps a country with rows (Singapore) above one without (Brunei) on a tie.
+    return rate.sort_values(ascending=False, kind="stable")
 
 
 def trend_countries(trend):

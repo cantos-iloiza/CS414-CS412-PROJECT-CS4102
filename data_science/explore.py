@@ -28,6 +28,9 @@ MUTED = "#b5b5b5"        # grey = other countries (context only)
 TEXT = "#191919"
 TEXT_2 = "#666666"
 SOURCE = "Source: WHO GHO via Our World in Data"
+# For charts that also use population data.
+SOURCE_WITH_POP = ("Sources: rabies deaths, WHO GHO via Our World in Data; "
+                   "population, UN WPP 2024 via Our World in Data")
 
 plt.rcParams.update({
     "font.size": 10,
@@ -45,9 +48,9 @@ plt.rcParams.update({
 })
 
 
-def add_source(fig):
+def add_source(fig, text=SOURCE):
     """Write the data source in the bottom-left corner of a figure."""
-    fig.text(0.01, 0.01, SOURCE, fontsize=8, color=TEXT_2, ha="left", va="bottom")
+    fig.text(0.01, 0.01, text, fontsize=8, color=TEXT_2, ha="left", va="bottom")
 
 
 def save(fig, name):
@@ -282,7 +285,12 @@ print(f"  {'ASEAN total':<12} {asean_total:>5}")
 if HAS_POP:
     ranking_pm = ra.rank_per_million(df, win_years)
     print("\nDeaths per million people per year:")
-    print(ranking_pm.round(2).to_string())
+    for country, rate in ranking_pm.items():
+        if country in RABIES_FREE and country not in set(window["country"]):
+            print(f"  {country:<12} no reports (rabies-free)")
+        else:
+            label = " (rabies-free)" if country in RABIES_FREE else ""
+            print(f"  {country:<12} {rate:5.2f}{label}")
 
 # --- 3e. Countries with enough years for a trend line -----------------------
 trend_countries = ra.trend_countries(trend)
@@ -409,7 +417,7 @@ add_source(fig)
 save(fig, "asean_trends.png")
 
 
-def ranking_chart(values, title, xlabel, filename, fmt):
+def ranking_chart(values, title, xlabel, filename, fmt, source=SOURCE):
     """Horizontal bar chart, largest at the top, Philippines highlighted."""
     values = values.sort_values()                     # barh draws bottom-up
     fig, ax = plt.subplots(figsize=(8, 4.8))
@@ -427,7 +435,7 @@ def ranking_chart(values, title, xlabel, filename, fmt):
     ax.set_xlabel(xlabel)
     ax.set_xlim(0, values.max() * 1.15)
     ax.grid(axis="y", visible=False)                  # only vertical grid lines
-    add_source(fig)
+    add_source(fig, source)
     save(fig, filename)
 
 
@@ -442,7 +450,8 @@ if HAS_POP:
     ranking_chart(ranking_pm,
                   f"Rabies deaths per million people per year, {win_start}-{win_end}",
                   "Deaths per 1,000,000 people per year",
-                  "asean_per_million.png", lambda v: f"{v:.2f}")
+                  "asean_per_million.png", lambda v: f"{v:.2f}",
+                  source=SOURCE_WITH_POP)
 
     fig, ax = plt.subplots(figsize=(8, 5))
     pairs = trend[["country", "population", "deaths"]].dropna()
@@ -452,9 +461,11 @@ if HAS_POP:
     ax.set_title(f"Population vs reported rabies deaths (Pearson r = {r:.2f})", loc="left")
     ax.set_xlabel("Population (millions)")
     ax.set_ylabel("Reported deaths in that year")
-    fig.text(0.99, 0.01, "Each dot = one country-year. Blue = Philippines.",
-             fontsize=8, color=TEXT_2, ha="right", va="bottom")
-    add_source(fig)
+    # The longer two-source line fills the bottom edge, so this note sits in the
+    # empty top-right corner of the plot instead of the bottom-right corner.
+    ax.text(0.99, 0.98, "Each dot = one country-year. Blue = Philippines.",
+            transform=ax.transAxes, fontsize=8, color=TEXT_2, ha="right", va="top")
+    add_source(fig, SOURCE_WITH_POP)
     save(fig, "population_vs_deaths.png")
 
 
