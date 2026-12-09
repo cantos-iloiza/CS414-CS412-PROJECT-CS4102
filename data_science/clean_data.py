@@ -1,14 +1,23 @@
 """
 clean_data.py - Clean the WHO rabies deaths dataset for the 10 ASEAN countries.
 
-Source: WHO Global Health Observatory, "Reported number of human rabies deaths"
-        (downloaded via Our World in Data, see data/raw/readme.md).
+Source: WHO Global Health Observatory, "Reported number of human rabies deaths",
+        fetched through the Our World in Data Chart API each time the script runs:
+        https://ourworldindata.org/grapher/reported-rabies-deaths.csv
+        A successful download replaces data/raw/reported-rabies-deaths.csv, so the
+        saved copy is always the latest version. If the request fails (no internet,
+        timeout, HTTP error, bad response), the script falls back to that saved
+        file. See data/raw/readme.md.
 Supports: SDG 3 (Good Health and Well-being), target 3.3 - neglected tropical diseases.
 
 Run from anywhere:  python data_science/clean_data.py
-Uses only pandas and numpy.
+Skip the download:  python data_science/clean_data.py --offline
+Uses only pandas, numpy and the Python standard library.
 """
 
+import argparse
+import io
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +26,7 @@ import pandas as pd
 # Paths are built from this file's location, so the script works from any folder.
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RAW_PATH = REPO_ROOT / "data_science" / "data" / "raw" / "reported-rabies-deaths.csv"
+META_PATH = RAW_PATH.with_name("reported-rabies-deaths.metadata.json")
 CLEAN_DIR = REPO_ROOT / "data_science" / "data" / "clean"
 CLEAN_PATH = CLEAN_DIR / "rabies_deaths_clean.csv"
 
@@ -28,10 +38,73 @@ ASEAN = [
 ]
 
 
+# OWID Chart API: add .csv to the chart URL for the data, .metadata.json for the metadata.
+API_BASE = "https://ourworldindata.org/grapher/reported-rabies-deaths"
+API_QUERY = "?v=1&csvType=full&useColumnShortNames=false"
+CSV_URL = API_BASE + ".csv" + API_QUERY
+META_URL = API_BASE + ".metadata.json" + API_QUERY
+HEADERS = {"User-Agent": "Pawnder data fetch/1.0"}
+TIMEOUT = 15  # seconds
+EXPECTED_COLUMNS = ["Entity", "Code", "Year", "Reported number of human rabies deaths"]
+
+
+def fetch(url):
+    """Download a URL and return the response body as bytes."""
+    request = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        return response.read()
+
+
+def load_raw(offline=False):
+    """Return the raw data as a DataFrame.
+
+    Online (default): download the CSV from the OWID Chart API, check it, and save
+    it over the local copy. Any failure falls back to the local copy.
+    Offline: read the local copy directly."""
+    if not offline:
+        try:
+            body = fetch(CSV_URL)
+            if not body.strip():
+                raise ValueError("empty response")
+            data = pd.read_csv(io.BytesIO(body))
+            if list(data.columns) != EXPECTED_COLUMNS:
+                raise ValueError(f"unexpected columns {list(data.columns)}, "
+                                 f"expected {EXPECTED_COLUMNS}")
+            if data.empty:
+                raise ValueError("no data rows")
+        except Exception as e:  # network error, timeout, HTTP error, bad CSV, ...
+            print(f"WARNING: could not load data from the OWID Chart API ({e}).")
+            print(f"         Falling back to the saved file {RAW_PATH.name}.")
+        else:
+            # Only overwrite the saved copy once the download has passed the checks.
+            RAW_PATH.write_bytes(body)
+            print(f"Loaded from OWID Chart API ({len(data)} rows)")
+
+            # The metadata is optional: if it fails, keep going without it.
+            try:
+                META_PATH.write_bytes(fetch(META_URL))
+                print(f"Saved metadata to {META_PATH.name}")
+            except Exception as e:
+                print(f"WARNING: could not download the metadata ({e}). Continuing.")
+            return data
+
+    if not RAW_PATH.exists():
+        raise SystemExit(f"No saved data at {RAW_PATH}. Run once with internet access.")
+    data = pd.read_csv(RAW_PATH)
+    print("Loaded from local cache")
+    return data
+
+
+parser = argparse.ArgumentParser(description="Clean the WHO rabies deaths data for ASEAN.")
+parser.add_argument("--offline", action="store_true",
+                    help="skip the API request and read the saved CSV in data/raw/")
+args = parser.parse_args()
+
+
 # =============================================================================
 # 1. LOAD
 # =============================================================================
-raw = pd.read_csv(RAW_PATH)
+raw = load_raw(offline=args.offline)
 rows_before = len(raw)
 
 # Rename the long original column names to short, consistent ones.

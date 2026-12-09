@@ -258,6 +258,51 @@ This is only needed to run Pawnder on a **new** Supabase project. The team's pro
 
 ---
 
+## 📊 Data Science
+
+The **Insights** screen in the app is built from a small data science pipeline in `data_science/`. It looks at reported human rabies deaths in the 10 ASEAN countries, with a focus on the Philippines (SDG 3, target 3.3).
+
+### Dataset
+- **Indicator:** *Reported number of human rabies deaths*, 2010–2024, from the **World Health Organization Global Health Observatory (GHO)**.
+- **Access:** downloaded through the **Our World in Data (OWID) Chart API** every time `clean_data.py` runs:
+  `https://ourworldindata.org/grapher/reported-rabies-deaths.csv?v=1&csvType=full&useColumnShortNames=false`
+- A successful download replaces `data_science/data/raw/reported-rabies-deaths.csv` (and saves `reported-rabies-deaths.metadata.json` next to it). If the request fails or the file has unexpected columns, the script uses the saved copy instead.
+- License: CC BY-NC-SA 4.0 (WHO). Details: [`data_science/data/raw/readme.md`](data_science/data/raw/readme.md).
+
+### Running the scripts
+Needs Python 3 with `pandas`, `numpy`, and `matplotlib`. Run these from the project folder, in this order:
+
+```bash
+python data_science/clean_data.py        # 1. download (or use saved copy), keep ASEAN, clean -> data/clean/rabies_deaths_clean.csv
+python data_science/explore.py           # 2. print the analysis and findings, draw charts -> data_science/figures/
+python data_science/export_insights.py   # 3. write assets/insights.json for the app's Insights screen
+```
+
+Use `python data_science/clean_data.py --offline` to skip the download and use the saved CSV.
+
+### Findings
+These are printed by `explore.py`:
+
+1. The Philippines reported 425 rabies deaths in 2024, the highest of any year from 2010 to 2024.
+2. Philippine rabies deaths rose 42% from 299 in 2010 to 425 in 2024.
+3. The Philippines averaged 412.5 deaths a year in 2023-2024, 63% more than its 2010-2022 average of 254.
+4. From 2019 to 2023, the Philippines reported 1,508 of ASEAN's 2,738 rabies deaths (55%), the most of any member country.
+5. Over the same period the Philippines reported 3.4 times as many deaths as Indonesia, the country with the next-highest count (450).
+6. Brunei and Singapore reported zero rabies deaths in every year with data, showing that rabies elimination is achievable in the region.
+
+These are **reported** deaths, so the real numbers are likely higher. Values that look like reporting errors (Myanmar 2017, Vietnam 2024) are kept in the data but left out of trends.
+
+### Charts
+Saved in `data_science/figures/`:
+
+| File | Shows |
+|---|---|
+| `ph_deaths_trend.png` | Reported rabies deaths in the Philippines, 2010–2024 |
+| `asean_trends.png` | One small chart per ASEAN country, with missing and excluded years marked |
+| `asean_ranking.png` | Total reported deaths by ASEAN country, 2019–2023 |
+
+---
+
 ## 📁 Project Structure
 
 ```
@@ -276,6 +321,15 @@ supabase/
 ├── migrations/               # Database changes (run once each, in order)
 ├── functions/send-push/      # Edge Function that sends push notifications
 └── scripts/                  # Admin, setup check, demo data, and test account scripts
+
+data_science/
+├── clean_data.py             # Downloads the WHO data (OWID Chart API) and cleans it for ASEAN
+├── rabies_analysis.py        # Shared calculations used by the next two scripts
+├── explore.py                # Analysis, findings, and charts
+├── export_insights.py        # Writes assets/insights.json for the Insights screen
+├── data/raw/                 # Downloaded CSV and metadata (also the offline fallback)
+├── data/clean/               # Cleaned ASEAN data
+└── figures/                  # Charts (PNG)
 
 android/app/google-services.json   # Firebase config for push notifications
 PRIVACY.md                         # Privacy policy (linked from the Google sign-in screen)
@@ -341,5 +395,7 @@ PRIVACY.md                         # Privacy policy (linked from the Google sign
 
 - Cebu Daily News. (2025). *"Willing to adopt": Puppies, kittens used as food in reptile facilities.* https://cebudailynews.inquirer.net/624809/willing-to-adopt-puppies-kittens-used-as-food-in-reptile-facilities
 - Interaksyon. (2024). *Public urged to provide temporary shelter for stray animals.* https://interaksyon.philstar.com/trends-spotlights/2024/07/23/280154/public-urged-provide-temporary-shelter-stray-animals/
+- Our World in Data. (2026). *Reported deaths from rabies* [Chart Data API]. https://ourworldindata.org/grapher/reported-rabies-deaths
 - Philippine Daily Inquirer. (2022). *Saving the homeless: How stray animals struggle to find homes amid pandemic.* https://newsinfo.inquirer.net/1646978/saving-the-homeless-how-stray-animals-struggle-to-find-homes-amid-pandemic
 - Strays Worth Saving. https://swsph.org/
+- World Health Organization. (2026). *Global Health Observatory data repository: Reported number of human rabies deaths.* https://www.who.int/data/gho
