@@ -18,7 +18,7 @@
 ![Firebase](https://img.shields.io/badge/Firebase-FCM-FFCA28?logo=firebase&logoColor=black&labelColor=555555)
 ![IT 331](https://img.shields.io/badge/IT_331-App_Development-C4531F?labelColor=555555)
 
-[Features](#-features) · [Download](#-getting-started) · [How it works](#-how-it-works) · [Tech stack](#-tech-stack) · [Backend setup](#-backend-setup-supabase-and-firebase) · [Team](#-team)
+[Features](#-features) · [Download](#-getting-started) · [How it works](#-how-it-works) · [AI: Rescue Run Planner](#-ai-rescue-run-planner-a-search) · [Tech stack](#-tech-stack) · [Backend setup](#-backend-setup-supabase-and-firebase) · [Team](#-team)
 
 </div>
 
@@ -199,6 +199,26 @@ Every responder has a track record. A rescue only counts when the responder chec
 
 ---
 
+## 🤖 AI: Rescue Run Planner (A* search)
+
+> Added in this fork for the AI final project. Full documentation (algorithm, scripts, implementation, testing, results and references): **[`ai/README.md`](ai/README.md)**.
+
+When a **Verified Rescuer** has several open reports nearby, the order of the visits matters. **Plan my run** lets them pick up to 10 open reports and uses **A\* search** to find the order that gets help to every animal soonest, giving **Urgent** cases more weight than *Needs Help* or *Sighted* ones.
+
+- **Where:** Reports → **View All Reports** → **Plan my run** card (shown to Verified Rescuers only).
+- **What it shows:** the route on a map with numbered stops, the ordered list of reports, how much less the animals wait than with a closest-first order, and a button that opens the route in **Google Maps**.
+- **How it decides:** each km driven adds waiting time for every animal not reached yet. A* searches over (current stop, reports already visited) with an admissible straight-line heuristic, so it always returns the best order.
+- **Results (1,400 simulated runs):** going to the closest report each time makes animals wait **7.9% longer** than A*, "all Urgent first" **27.6% longer**, and "oldest report first" **100% longer**. The heuristic cuts the search by about **80%** compared with uniform cost search.
+
+| Code | What it is |
+|---|---|
+| [`lib/utils/rescue_planner.dart`](lib/utils/rescue_planner.dart) | A* in pure Dart, used by the app |
+| [`lib/screens/rescue_run_screen.dart`](lib/screens/rescue_run_screen.dart) | The Plan my run screen |
+| [`test/rescue_planner_test.dart`](test/rescue_planner_test.dart) | Unit tests (A* checked against brute force) |
+| [`ai/`](ai/) | Python version, comparison scripts, results and charts |
+
+---
+
 ## 🛠 Tech Stack
 
 | Category | Tool / Package |
@@ -269,8 +289,11 @@ lib/
 ├── screens/                  # User screens (welcome, login, home, map, reports, adopt, profile, forms, ...)
 │   ├── admin/                # Admin dashboard, posts, applications, reported content, rescuers
 │   └── drawer/               # About, Settings, Help & Support, Terms, Privacy Policy
-├── utils/                    # Colors, styles, validators, date and name formats, theme controller, responsive layout
+├── utils/                    # Colors, styles, validators, date and name formats, theme controller, responsive layout,
+│                             # rescue_planner.dart (A* Rescue Run Planner)
 └── widgets/                  # Reusable widgets (cards, photo gallery, profile avatar, field labels, ...)
+
+ai/                           # AI component: A* planner in Python, tests, comparison, results and charts (see ai/README.md)
 
 supabase/
 ├── migrations/               # Database changes (run once each, in order)
@@ -343,3 +366,4 @@ PRIVACY.md                         # Privacy policy (linked from the Google sign
 - Interaksyon. (2024). *Public urged to provide temporary shelter for stray animals.* https://interaksyon.philstar.com/trends-spotlights/2024/07/23/280154/public-urged-provide-temporary-shelter-stray-animals/
 - Philippine Daily Inquirer. (2022). *Saving the homeless: How stray animals struggle to find homes amid pandemic.* https://newsinfo.inquirer.net/1646978/saving-the-homeless-how-stray-animals-struggle-to-find-homes-amid-pandemic
 - Strays Worth Saving. https://swsph.org/
+- References for the AI Rescue Run Planner (A* search) are listed in [`ai/README.md`](ai/README.md#references).
