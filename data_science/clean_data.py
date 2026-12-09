@@ -8,6 +8,10 @@ Source: WHO Global Health Observatory, "Reported number of human rabies deaths",
         saved copy is always the latest version. If the request fails (no internet,
         timeout, HTTP error, bad response), the script falls back to that saved
         file. See data/raw/readme.md.
+        Population (OWID, same API) is downloaded the same way, trimmed to the
+        ASEAN countries from 2010, and saved to data/raw/population.csv.
+        It is not used here: explore.py and
+        export_insights.py use it for per-million rates and the correlation.
 Supports: SDG 3 (Good Health and Well-being), target 3.3 - neglected tropical diseases.
 
 Run from anywhere:  python data_science/clean_data.py
@@ -27,6 +31,8 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RAW_PATH = REPO_ROOT / "data_science" / "data" / "raw" / "reported-rabies-deaths.csv"
 META_PATH = RAW_PATH.with_name("reported-rabies-deaths.metadata.json")
+POP_PATH = RAW_PATH.with_name("population.csv")
+POP_META_PATH = RAW_PATH.with_name("population.metadata.json")
 CLEAN_DIR = REPO_ROOT / "data_science" / "data" / "clean"
 CLEAN_PATH = CLEAN_DIR / "rabies_deaths_clean.csv"
 
@@ -39,13 +45,17 @@ ASEAN = [
 
 
 # OWID Chart API: add .csv to the chart URL for the data, .metadata.json for the metadata.
-API_BASE = "https://ourworldindata.org/grapher/reported-rabies-deaths"
 API_QUERY = "?v=1&csvType=full&useColumnShortNames=false"
+API_BASE = "https://ourworldindata.org/grapher/reported-rabies-deaths"
 CSV_URL = API_BASE + ".csv" + API_QUERY
 META_URL = API_BASE + ".metadata.json" + API_QUERY
+POP_BASE = "https://ourworldindata.org/grapher/population"
+POP_URL = POP_BASE + ".csv" + API_QUERY
+POP_META_URL = POP_BASE + ".metadata.json" + API_QUERY
 HEADERS = {"User-Agent": "Pawnder data fetch/1.0"}
 TIMEOUT = 15  # seconds
 EXPECTED_COLUMNS = ["Entity", "Code", "Year", "Reported number of human rabies deaths"]
+POP_COLUMNS = ["Entity", "Code", "Year", "Population"]
 
 
 def fetch(url):
@@ -55,44 +65,87 @@ def fetch(url):
         return response.read()
 
 
-def load_raw(offline=False):
-    """Return the raw data as a DataFrame.
+def load_csv(url, path, expected_columns, meta_url, meta_path, offline=False, label="",
+             trim=None):
+    """Return a CSV from the OWID Chart API as a DataFrame, or None if there is
+    neither a download nor a saved copy.
 
-    Online (default): download the CSV from the OWID Chart API, check it, and save
-    it over the local copy. Any failure falls back to the local copy.
-    Offline: read the local copy directly."""
+    Online (default): download the CSV, check it, and save it over the local copy.
+    Any failure falls back to the local copy.
+    Offline: read the local copy directly.
+    label is put in front of the messages (e.g. "Population: ").
+    trim, if given, is a function that filters the downloaded table before it
+    is saved; without it the response is saved exactly as received."""
     if not offline:
         try:
-            body = fetch(CSV_URL)
+            body = fetch(url)
             if not body.strip():
                 raise ValueError("empty response")
             data = pd.read_csv(io.BytesIO(body))
-            if list(data.columns) != EXPECTED_COLUMNS:
+            if list(data.columns) != expected_columns:
                 raise ValueError(f"unexpected columns {list(data.columns)}, "
-                                 f"expected {EXPECTED_COLUMNS}")
+                                 f"expected {expected_columns}")
             if data.empty:
                 raise ValueError("no data rows")
         except Exception as e:  # network error, timeout, HTTP error, bad CSV, ...
-            print(f"WARNING: could not load data from the OWID Chart API ({e}).")
-            print(f"         Falling back to the saved file {RAW_PATH.name}.")
+            print(f"{label}WARNING: could not load data from the OWID Chart API ({e}).")
+            print(f"         Falling back to the saved file {path.name}.")
         else:
             # Only overwrite the saved copy once the download has passed the checks.
-            RAW_PATH.write_bytes(body)
-            print(f"Loaded from OWID Chart API ({len(data)} rows)")
+            if trim is None:
+                path.write_bytes(body)
+                print(f"{label}Loaded from OWID Chart API ({len(data)} rows)")
+            else:
+                n_full = len(data)
+                data = trim(data)
+                data.to_csv(path, index=False, lineterminator="\n")
+                print(f"{label}Loaded from OWID Chart API ({n_full} rows, "
+                      f"trimmed to {len(data)})")
 
             # The metadata is optional: if it fails, keep going without it.
             try:
-                META_PATH.write_bytes(fetch(META_URL))
-                print(f"Saved metadata to {META_PATH.name}")
+                meta_path.write_bytes(fetch(meta_url))
+                print(f"{label}Saved metadata to {meta_path.name}")
             except Exception as e:
-                print(f"WARNING: could not download the metadata ({e}). Continuing.")
+                print(f"{label}WARNING: could not download the metadata ({e}). Continuing.")
             return data
 
-    if not RAW_PATH.exists():
-        raise SystemExit(f"No saved data at {RAW_PATH}. Run once with internet access.")
-    data = pd.read_csv(RAW_PATH)
-    print("Loaded from local cache")
+    if not path.exists():
+        return None
+    data = pd.read_csv(path)
+    print(f"{label}Loaded from local cache")
     return data
+
+
+def load_raw(offline=False):
+    """Return the rabies deaths data (required: stops if there is none at all)."""
+    data = load_csv(CSV_URL, RAW_PATH, EXPECTED_COLUMNS, META_URL, META_PATH, offline)
+    if data is None:
+        raise SystemExit(f"No saved data at {RAW_PATH}. Run once with internet access.")
+    return data
+
+
+# The population API only returns the full series (every country and region,
+# 10,000 BCE onward, about 1.6 MB), but the analysis only needs the ASEAN
+# countries from 2010, the first year of the rabies data. Keeping just those rows
+# makes the saved copy small enough to commit.
+POP_FIRST_YEAR = 2010
+
+
+def trim_population(pop):
+    """Keep only the 10 ASEAN countries from POP_FIRST_YEAR onward."""
+    keep = pop["Entity"].isin(ASEAN) & (pop["Year"] >= POP_FIRST_YEAR)
+    return pop[keep].reset_index(drop=True)
+
+
+def update_population(offline=False):
+    """Download population.csv for explore.py (optional: the script keeps going
+    without it, and explore.py then skips the per-million parts)."""
+    pop = load_csv(POP_URL, POP_PATH, POP_COLUMNS, POP_META_URL, POP_META_PATH,
+                   offline, label="Population: ", trim=trim_population)
+    if pop is None:
+        print(f"Population: WARNING: no saved {POP_PATH.name} either. "
+              f"Per-million figures will be skipped.")
 
 
 parser = argparse.ArgumentParser(description="Clean the WHO rabies deaths data for ASEAN.")
@@ -105,6 +158,7 @@ args = parser.parse_args()
 # 1. LOAD
 # =============================================================================
 raw = load_raw(offline=args.offline)
+update_population(offline=args.offline)
 rows_before = len(raw)
 
 # Rename the long original column names to short, consistent ones.

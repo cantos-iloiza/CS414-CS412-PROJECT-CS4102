@@ -1,7 +1,7 @@
 {
   "title": "Rabies in ASEAN",
   "source": "WHO Global Health Observatory via Our World in Data (CC BY-NC-SA 4.0)",
-  "updated": "2026-12-06",
+  "updated": "2026-12-09",
   "headlines": [
     {
       "value": "425",
@@ -909,6 +909,62 @@
         "rabies_free": true,
         "has_data": false
       }
+    ],
+    "per_million": [
+      {
+        "country": "Philippines",
+        "value": 2.67,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Laos",
+        "value": 1.5,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Myanmar",
+        "value": 0.94,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Vietnam",
+        "value": 0.76,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Malaysia",
+        "value": 0.36,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Indonesia",
+        "value": 0.33,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Cambodia",
+        "value": 0.19,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Thailand",
+        "value": 0.05,
+        "rabies_free": false,
+        "has_data": true
+      },
+      {
+        "country": "Singapore",
+        "value": 0.0,
+        "rabies_free": true,
+        "has_data": true
+      }
     ]
   },
   "why_it_matters": [
@@ -918,6 +974,6 @@
   ],
   "notes": [
     "These are reported deaths. Some countries count only lab-confirmed cases, so the real numbers are likely higher.",
-    "Values that looked like reporting errors are marked \"excluded\", and years a country did not report are shown as \"no data\". Totals are not adjusted for population size."
+    "Values that looked like reporting errors are marked \"excluded\", and years a country did not report are shown as \"no data\"."
   ]
 }

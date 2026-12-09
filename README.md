@@ -262,11 +262,17 @@ This is only needed to run Pawnder on a **new** Supabase project. The team's pro
 
 The **Insights** screen in the app is built from a small data science pipeline in `data_science/`. It looks at reported human rabies deaths in the 10 ASEAN countries, with a focus on the Philippines (SDG 3, target 3.3).
 
+**Research questions:** (1) How has the rabies burden in the Philippines changed from 2010 to 2024? (2) How does the Philippines compare with other ASEAN countries, in total deaths and per million people? (3) Does population size explain the differences between countries?
+
 ### Dataset
 - **Indicator:** *Reported number of human rabies deaths*, 2010–2024, from the **World Health Organization Global Health Observatory (GHO)**.
 - **Access:** downloaded through the **Our World in Data (OWID) Chart API** every time `clean_data.py` runs:
   `https://ourworldindata.org/grapher/reported-rabies-deaths.csv?v=1&csvType=full&useColumnShortNames=false`
 - A successful download replaces `data_science/data/raw/reported-rabies-deaths.csv` (and saves `reported-rabies-deaths.metadata.json` next to it). If the request fails or the file has unexpected columns, the script uses the saved copy instead.
+- **Population** (for per-million rates and the correlation): OWID's population series (UN World Population Prospects 2024 for 1950–2023), downloaded the same way to `data_science/data/raw/population.csv`:
+  `https://ourworldindata.org/grapher/population.csv?v=1&csvType=full&useColumnShortNames=false`
+  It ends in 2023, so 2024 rabies rows have no population and are left out of the per-million and correlation figures.
+- Population is downloaded from the OWID API and trimmed to the 10 ASEAN countries, 2010–2023 (140 rows), before it is saved, because the API only returns the full series.
 - License: CC BY-NC-SA 4.0 (WHO). Details: [`data_science/data/raw/readme.md`](data_science/data/raw/readme.md).
 
 ### Running the scripts
@@ -278,7 +284,29 @@ python data_science/explore.py           # 2. print the analysis and findings, d
 python data_science/export_insights.py   # 3. write assets/insights.json for the app's Insights screen
 ```
 
-Use `python data_science/clean_data.py --offline` to skip the download and use the saved CSV.
+Use `python data_science/clean_data.py --offline` to skip the download and use the saved CSVs.
+
+### Descriptive statistics
+Yearly reported deaths per country, from `explore.py` (suspect values and the rabies-free countries left out; also saved as `data_science/figures/summary_stats.csv`):
+
+| Country | Years | Mean | Median | Std | Min | Max |
+|---|---|---|---|---|---|---|
+| Philippines | 15 | 274.9 | 261.0 | 67.5 | 205 | 425 |
+| Indonesia | 6 | 95.3 | 101.0 | 38.9 | 40 | 146 |
+| Vietnam | 14 | 85.0 | 81.5 | 14.4 | 66 | 110 |
+| Myanmar | 14 | 107.3 | 76.5 | 68.8 | 20 | 242 |
+| Malaysia | 10 | 8.6 | 8.5 | 6.4 | 0 | 21 |
+| Laos | 12 | 7.6 | 5.5 | 5.6 | 2 | 20 |
+| Thailand | 15 | 7.3 | 5.0 | 4.9 | 3 | 18 |
+| Cambodia | 10 | 4.2 | 4.0 | 2.7 | 1 | 9 |
+
+The Philippines has the highest median, 261 deaths a year, 2.6 times the next country, Indonesia (101). Relative to its own average, Vietnam is the steadiest (standard deviation = 17% of the mean) and Malaysia varies the most (75%). Only 4 of 10 countries (Myanmar, Philippines, Thailand, Vietnam) have a value for every year from 2010 to 2024. Missing years are left as gaps, not filled with 0.
+
+### Distribution
+`deaths_distribution.png` shows a box plot of each country's yearly deaths. The Philippines' lowest year (205 deaths) is higher than every other country's highest year except Myanmar. Three years lie beyond the whiskers (more than 1.5 × IQR from the box): Malaysia 2023 (21), Philippines 2024 (425), and Thailand 2018 (18). They are reported values and are kept.
+
+### Correlation
+Across 90 country-years (2010–2023, suspect values and rabies-free countries left out), population and reported deaths have a Pearson r of **0.41**, a moderate positive relationship. Population size explains only part of the differences. Per million people per year (2019–2023), the Philippines is still the highest at **2.67**, followed by Laos (1.50), Myanmar (0.94), and Vietnam (0.76). Indonesia, second in total deaths, is sixth per million (0.33). Correlation is not causation: dog vaccination, access to post-exposure shots, and reporting quality also affect deaths.
 
 ### Findings
 These are printed by `explore.py`:
@@ -300,6 +328,10 @@ Saved in `data_science/figures/`:
 | `ph_deaths_trend.png` | Reported rabies deaths in the Philippines, 2010–2024 |
 | `asean_trends.png` | One small chart per ASEAN country, with missing and excluded years marked |
 | `asean_ranking.png` | Total reported deaths by ASEAN country, 2019–2023 |
+| `asean_per_million.png` | Reported deaths per million people per year by ASEAN country, 2019–2023 |
+| `population_vs_deaths.png` | Population vs reported deaths, one dot per country-year, with Pearson r |
+| `deaths_distribution.png` | Box plot of yearly reported deaths per country |
+| `summary_stats.csv` | The descriptive statistics table above |
 
 ---
 
@@ -325,9 +357,9 @@ supabase/
 data_science/
 ├── clean_data.py             # Downloads the WHO data (OWID Chart API) and cleans it for ASEAN
 ├── rabies_analysis.py        # Shared calculations used by the next two scripts
-├── explore.py                # Analysis, findings, and charts
+├── explore.py                # EDA (overview, statistics, distribution), analysis, findings, and charts
 ├── export_insights.py        # Writes assets/insights.json for the Insights screen
-├── data/raw/                 # Downloaded CSV and metadata (also the offline fallback)
+├── data/raw/                 # Downloaded rabies and population CSVs and metadata (also the offline fallback)
 ├── data/clean/               # Cleaned ASEAN data
 └── figures/                  # Charts (PNG)
 
@@ -395,7 +427,9 @@ PRIVACY.md                         # Privacy policy (linked from the Google sign
 
 - Cebu Daily News. (2025). *"Willing to adopt": Puppies, kittens used as food in reptile facilities.* https://cebudailynews.inquirer.net/624809/willing-to-adopt-puppies-kittens-used-as-food-in-reptile-facilities
 - Interaksyon. (2024). *Public urged to provide temporary shelter for stray animals.* https://interaksyon.philstar.com/trends-spotlights/2024/07/23/280154/public-urged-provide-temporary-shelter-stray-animals/
+- Our World in Data. (2026). *Population* [Chart Data API]. Data: HYDE (2023); Gapminder (2022); UN WPP (2024), with major processing by Our World in Data. https://ourworldindata.org/grapher/population
 - Our World in Data. (2026). *Reported deaths from rabies* [Chart Data API]. https://ourworldindata.org/grapher/reported-rabies-deaths
 - Philippine Daily Inquirer. (2022). *Saving the homeless: How stray animals struggle to find homes amid pandemic.* https://newsinfo.inquirer.net/1646978/saving-the-homeless-how-stray-animals-struggle-to-find-homes-amid-pandemic
 - Strays Worth Saving. https://swsph.org/
+- United Nations, Department of Economic and Social Affairs, Population Division. (2024). *World Population Prospects 2024.* https://population.un.org/wpp/
 - World Health Organization. (2026). *Global Health Observatory data repository: Reported number of human rabies deaths.* https://www.who.int/data/gho
