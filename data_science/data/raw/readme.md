@@ -2,6 +2,8 @@
 
 This data package contains the data that powers the chart ["Reported deaths from rabies"](https://ourworldindata.org/grapher/reported-rabies-deaths?v=1&csvType=full&useColumnShortNames=false) on the Our World in Data website. It was downloaded on December 6, 2026.
 
+`clean_data.py` now gets this data from the OWID Chart API on each run (and saves it here); the saved file is the fallback when the request fails or `--offline` is used.
+
 ### Active Filters
 
 A filtered subset of the full data was downloaded. The following filters were applied:

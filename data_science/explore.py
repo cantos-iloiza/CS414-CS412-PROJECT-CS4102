@@ -28,6 +28,9 @@ MUTED = "#b5b5b5"        # grey = other countries (context only)
 TEXT = "#191919"
 TEXT_2 = "#666666"
 SOURCE = "Source: WHO GHO via Our World in Data"
+# For charts that also use population data.
+SOURCE_WITH_POP = ("Sources: rabies deaths, WHO GHO via Our World in Data; "
+                   "population, UN WPP 2024 via Our World in Data")
 
 plt.rcParams.update({
     "font.size": 10,
@@ -45,9 +48,9 @@ plt.rcParams.update({
 })
 
 
-def add_source(fig):
+def add_source(fig, text=SOURCE):
     """Write the data source in the bottom-left corner of a figure."""
-    fig.text(0.01, 0.01, SOURCE, fontsize=8, color=TEXT_2, ha="left", va="bottom")
+    fig.text(0.01, 0.01, text, fontsize=8, color=TEXT_2, ha="left", va="bottom")
 
 
 def save(fig, name):
@@ -91,6 +94,142 @@ else:
 
 # 'trend' = the data used for trends: no suspect rows, no rabies-free countries.
 trend = ra.trend_rows(df)
+
+
+# =============================================================================
+# EDA 1. DATA OVERVIEW
+# =============================================================================
+year_min, year_max = int(df["year"].min()), int(df["year"].max())
+full_years = set(range(year_min, year_max + 1))
+
+print("\n" + "=" * 60)
+print("DATA OVERVIEW")
+print("=" * 60)
+print(f"Shape: {df.shape[0]} rows x {df.shape[1]} columns")
+print("Columns and dtypes:")
+print(df.dtypes.to_string())
+print(f"Years: {year_min}-{year_max}")
+print(f"Countries: {df['country'].nunique()}")
+print("Missing years per country (no row in the data):")
+missing_years = {}
+for country, g in df.groupby("country"):
+    missing_years[country] = sorted(full_years - set(g["year"]))
+    gaps = missing_years[country]
+    print(f"  {country:<12} {len(gaps):>2}  {', '.join(map(str, gaps)) if gaps else '-'}")
+
+complete = [c for c, gaps in missing_years.items() if not gaps]
+print(f"\nWhat this shows: {len(complete)} of {len(missing_years)} countries "
+      f"({', '.join(complete)}) have a value for every year {year_min}-{year_max}; "
+      f"the others have gaps, which stay as gaps and are never filled with 0.")
+print(f"{len(suspect_rows)} rows are flagged as suspect: they stay in the data but "
+      f"are left out of every statistic and trend below."
+      + (" The population and deaths_per_million columns come from the "
+         "population merge." if HAS_POP else ""))
+
+
+# =============================================================================
+# EDA 2. DESCRIPTIVE STATISTICS
+# =============================================================================
+# Yearly deaths per country, using only non-suspect rows and leaving out the
+# rabies-free countries (the same 'trend' rows the analysis below uses).
+stats = (trend.groupby("country")["deaths"]
+         .agg(["count", "mean", "median", "std", "min", "max"])
+         .sort_values("median", ascending=False))
+
+print("\n" + "=" * 60)
+print("DESCRIPTIVE STATISTICS (yearly reported deaths, non-suspect rows)")
+print("=" * 60)
+print(stats.round(1).to_string())
+stats.round(2).to_csv(FIG_DIR / "summary_stats.csv")
+print("Saved to data_science/figures/summary_stats.csv")
+
+top, runner_up = stats.index[0], stats.index[1]
+cv = stats["std"] / stats["mean"]        # spread relative to the average
+print(f"\nWhat this shows: {top} has the highest median, "
+      f"{stats.at[top, 'median']:.0f} deaths a year, "
+      f"{stats.at[top, 'median'] / stats.at[runner_up, 'median']:.1f} times the next "
+      f"country, {runner_up} ({stats.at[runner_up, 'median']:.0f}).")
+print(f"Relative to its own average, {cv.idxmin()} is the steadiest (standard "
+      f"deviation = {cv.min():.0%} of the mean) and {cv.idxmax()} varies the most "
+      f"({cv.max():.0%}). Countries have {int(stats['count'].min())}-"
+      f"{int(stats['count'].max())} usable years, so the ones with fewer years are "
+      f"less certain.")
+
+
+# =============================================================================
+# EDA 3. DISTRIBUTION
+# =============================================================================
+# Horizontal box plot of yearly deaths per country, highest median at the top.
+order_box = stats.index[::-1]            # barh-style: drawn bottom-up
+values_box = [trend.loc[trend["country"] == c, "deaths"].values for c in order_box]
+
+fig, ax = plt.subplots(figsize=(8, 4.8))
+bp = ax.boxplot(values_box, orientation="horizontal", patch_artist=True,
+                widths=0.6, whis=1.5)
+for country, box in zip(order_box, bp["boxes"]):
+    color = PH_COLOR if country == "Philippines" else MUTED
+    box.set(facecolor=color, edgecolor=color)
+for country, flier in zip(order_box, bp["fliers"]):
+    color = PH_COLOR if country == "Philippines" else TEXT_2
+    flier.set(marker="o", markersize=5, markerfacecolor="white",
+              markeredgecolor=color, markeredgewidth=1.5)
+for line in bp["whiskers"] + bp["caps"]:
+    line.set(color=TEXT_2, linewidth=1)
+for line in bp["medians"]:
+    line.set(color=TEXT, linewidth=1.5)
+
+ax.set_yticks(range(1, len(order_box) + 1), labels=order_box)
+for tick in ax.get_yticklabels():
+    if tick.get_text() == "Philippines":
+        tick.set_color(PH_COLOR)
+        tick.set_fontweight("bold")
+x_max = stats["max"].max()
+for i, country in enumerate(order_box, start=1):
+    ax.text(x_max * 1.03, i, f"{int(stats.at[country, 'count'])} yrs",
+            va="center", fontsize=8, color=TEXT_2)
+ax.set_xlim(0, x_max * 1.12)
+ax.set_title(f"Yearly reported rabies deaths by ASEAN country, {year_min}-{year_max}",
+             loc="left")
+ax.set_xlabel("Reported deaths in a year")
+ax.grid(axis="y", visible=False)              # only vertical grid lines
+fig.text(0.99, 0.01, "Box = middle half of years, line = median. "
+         "Rabies-free and suspect values not shown.",
+         fontsize=8, color=TEXT_2, ha="right", va="bottom")
+add_source(fig)
+save(fig, "deaths_distribution.png")
+
+print("\n" + "=" * 60)
+print("DISTRIBUTION")
+print("=" * 60)
+q1 = trend.groupby("country")["deaths"].quantile(0.25)
+q3 = trend.groupby("country")["deaths"].quantile(0.75)
+iqr = q3 - q1
+print("Middle half of years (25th-75th percentile) per country:")
+for country in stats.index:
+    print(f"  {country:<12} {q1[country]:6.1f} - {q3[country]:6.1f}  "
+          f"(IQR {iqr[country]:.1f})")
+
+# Same 1.5 x IQR rule the box plot uses to draw points beyond the whiskers.
+t_q = trend.assign(q1=trend["country"].map(q1), q3=trend["country"].map(q3))
+t_iqr = t_q["q3"] - t_q["q1"]
+outliers = t_q[(t_q["deaths"] < t_q["q1"] - 1.5 * t_iqr)
+               | (t_q["deaths"] > t_q["q3"] + 1.5 * t_iqr)]
+print("Saved data_science/figures/deaths_distribution.png")
+
+ph_low = stats.at["Philippines", "min"]
+overlap = [c for c in stats.index if c != "Philippines" and stats.at[c, "max"] >= ph_low]
+print(f"\nWhat this shows: the Philippines' lowest year ({ph_low:.0f} deaths) is "
+      + (f"higher than every year of every other ASEAN country."
+         if not overlap else
+         f"higher than every other country's highest year except "
+         f"{', '.join(overlap)}."))
+if len(outliers):
+    listed = ", ".join(f"{r.country} {r.year} ({r.deaths})"
+                       for r in outliers.sort_values(["country", "year"]).itertuples())
+    print(f"Years beyond the whiskers (more than 1.5 x IQR from the box): {listed}. "
+          f"These are reported values and are kept.")
+else:
+    print("No year lies beyond the whiskers (more than 1.5 x IQR from the box).")
 
 
 # =============================================================================
@@ -146,7 +285,12 @@ print(f"  {'ASEAN total':<12} {asean_total:>5}")
 if HAS_POP:
     ranking_pm = ra.rank_per_million(df, win_years)
     print("\nDeaths per million people per year:")
-    print(ranking_pm.round(2).to_string())
+    for country, rate in ranking_pm.items():
+        if country in RABIES_FREE and country not in set(window["country"]):
+            print(f"  {country:<12} no reports (rabies-free)")
+        else:
+            label = " (rabies-free)" if country in RABIES_FREE else ""
+            print(f"  {country:<12} {rate:5.2f}{label}")
 
 # --- 3e. Countries with enough years for a trend line -----------------------
 trend_countries = ra.trend_countries(trend)
@@ -273,7 +417,7 @@ add_source(fig)
 save(fig, "asean_trends.png")
 
 
-def ranking_chart(values, title, xlabel, filename, fmt):
+def ranking_chart(values, title, xlabel, filename, fmt, source=SOURCE):
     """Horizontal bar chart, largest at the top, Philippines highlighted."""
     values = values.sort_values()                     # barh draws bottom-up
     fig, ax = plt.subplots(figsize=(8, 4.8))
@@ -291,7 +435,7 @@ def ranking_chart(values, title, xlabel, filename, fmt):
     ax.set_xlabel(xlabel)
     ax.set_xlim(0, values.max() * 1.15)
     ax.grid(axis="y", visible=False)                  # only vertical grid lines
-    add_source(fig)
+    add_source(fig, source)
     save(fig, filename)
 
 
@@ -306,7 +450,8 @@ if HAS_POP:
     ranking_chart(ranking_pm,
                   f"Rabies deaths per million people per year, {win_start}-{win_end}",
                   "Deaths per 1,000,000 people per year",
-                  "asean_per_million.png", lambda v: f"{v:.2f}")
+                  "asean_per_million.png", lambda v: f"{v:.2f}",
+                  source=SOURCE_WITH_POP)
 
     fig, ax = plt.subplots(figsize=(8, 5))
     pairs = trend[["country", "population", "deaths"]].dropna()
@@ -316,9 +461,11 @@ if HAS_POP:
     ax.set_title(f"Population vs reported rabies deaths (Pearson r = {r:.2f})", loc="left")
     ax.set_xlabel("Population (millions)")
     ax.set_ylabel("Reported deaths in that year")
-    fig.text(0.99, 0.01, "Each dot = one country-year. Blue = Philippines.",
-             fontsize=8, color=TEXT_2, ha="right", va="bottom")
-    add_source(fig)
+    # The longer two-source line fills the bottom edge, so this note sits in the
+    # empty top-right corner of the plot instead of the bottom-right corner.
+    ax.text(0.99, 0.98, "Each dot = one country-year. Blue = Philippines.",
+            transform=ax.transAxes, fontsize=8, color=TEXT_2, ha="right", va="top")
+    add_source(fig, SOURCE_WITH_POP)
     save(fig, "population_vs_deaths.png")
 
 
